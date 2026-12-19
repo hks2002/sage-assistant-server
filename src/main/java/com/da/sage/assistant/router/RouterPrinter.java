@@ -1,0 +1,51 @@
+package com.da.sage.assistant.router;
+
+import io.vertx.ext.web.Router;
+import io.vertx.ext.web.impl.RouteImpl;
+import io.vertx.ext.web.impl.RouterImpl;
+import lombok.extern.log4j.Log4j2;
+
+@Log4j2
+public class RouterPrinter {
+
+  public static void print(Router root) {
+    print(root, "");
+  }
+
+  public static void print(Router router, String prefix) {
+    if (!(router instanceof RouterImpl ri)) {
+      return;
+    }
+
+    ri.getRoutes().forEach(route -> {
+      if (!(route instanceof RouteImpl r)) {
+        return;
+      }
+
+      String path = r.getPath();
+      String fullPath = prefix;
+
+      if (path != null) {
+        if (path.equals("/*")) {
+        } else if (path.endsWith("/*")) {
+          fullPath = prefix + path.substring(1, path.length() - 2);
+        } else {
+          fullPath = prefix + path.substring(1, path.length());
+        }
+      }
+
+      // 只有“真正业务 route”才打印
+      if (r.getSubRouter() == null && path != null) {
+        var methods = r.methods();
+        String methodStr = (methods == null || methods.isEmpty()) ? "[ALL]" : methods.toString();
+
+        log.info("{} {}", String.format("%10s", methodStr), fullPath);
+      }
+
+      // recursively print subRouter
+      if (r.getSubRouter() != null) {
+        print(r.getSubRouter(), fullPath);
+      }
+    });
+  }
+}

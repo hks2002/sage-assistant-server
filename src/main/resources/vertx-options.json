@@ -1,0 +1,4 @@
+{
+  "maxWorkerExecuteTime": 30,
+  "maxWorkerExecuteTimeUnit": "SECONDS"
+}
