@@ -1,5 +1,16 @@
 # Changelog
 
+## [5.0.0](https://github.com/hks2002/sage-assistant-server/compare/v4.1.0...v5.0.0) (2026-12-19)
+
+
+### ⚠ BREAKING CHANGES
+
+* ♻️Vertx Coming
+
+### Code Refactoring
+
+* ♻️Vertx Coming ([f937c58](https://github.com/hks2002/sage-assistant-server/commit/f937c588697159e743c91e45d8aa21d3517befb2))
+
 ## [5.0.0](https://github.com/hks2002/sage-assistant-server/compare/v4.1.0...v5.0.0) (2026-09-04)
 
 
