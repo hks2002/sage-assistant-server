@@ -2,7 +2,7 @@
  * @Author                : Robert Huang<56649783@qq.com>                                                              *
  * @CreatedDate           : 2026-12-14 10:08:40                                                                        *
  * @LastEditors           : Robert Huang<56649783@qq.com>                                                              *
- * @LastEditDate          : 2026-12-14 10:08:40                                                                        *
+ * @LastEditDate          : 2026-12-20 20:57:19                                                                        *
  * @CopyRight             : Dedienne Aerospace China ZhuHai                                                            *
  **********************************************************************************************************************/
 package com.da.sage.assistant;
@@ -26,7 +26,7 @@ public class VertxApp {
     list.addAll(Arrays.asList(args));
     appArgs = list.toArray(new String[0]);
 
-    log.info("Starting VertxApplication with args: {}", list);
+    log.info("Starting VertxApp with args: {}", list);
 
     VertxApplicationHooks hooks = new VertxAppHooks();
     VertxApplication app = new VertxApplication(appArgs, hooks);

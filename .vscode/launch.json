@@ -7,8 +7,8 @@
       "request": "launch",
       "mainClass": "com.da.sage.assistant.VertxApp",
       "args": [
-        "--options=src/main/resources/vertx-options-dev.json",
-        "--conf=src/main/resources/config-dev.json"
+        "--options=src/main/resources/vertx-options/vertx-options-dev.json",
+        "--conf=src/main/resources/conf/config-dev.json"
       ],
       "vmArgs": "-Dlog4j.skipJansi=false -Dlog4j.configurationFile=src/test/resources/log4j2.xml",
       "console": "internalConsole"
@@ -19,8 +19,8 @@
       "request": "launch",
       "mainClass": "com.da.sage.assistant.VertxApp",
       "args": [
-        "--options=src/main/resources/vertx-options.json",
-        "--conf=src/main/resources/config-prod.json"
+        "--options=src/main/resources/vertx-options/vertx-options.json",
+        "--conf=src/main/resources/conf/config-prod.json"
       ],
       "console": "internalConsole"
     }

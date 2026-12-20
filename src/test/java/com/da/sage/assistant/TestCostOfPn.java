@@ -1,3 +1,10 @@
+/***********************************************************************************************************************
+ * @Author                : Robert Huang<56649783@qq.com>                                                              *
+ * @CreatedDate           : 2026-12-20 22:13:07                                                                        *
+ * @LastEditors           : Robert Huang<56649783@qq.com>                                                              *
+ * @LastEditDate          : 2026-12-20 22:50:07                                                                        *
+ * @CopyRight             : Dedienne Aerospace China ZhuHai                                                            *
+ **********************************************************************************************************************/
 package com.da.sage.assistant;
 
 import org.junit.jupiter.api.BeforeAll;
@@ -6,10 +13,11 @@ import org.junit.jupiter.api.extension.ExtendWith;
 
 import com.da.sage.assistant.db.DB;
 import com.da.sage.assistant.db.MybatisHelper;
-import com.da.sage.assistant.service.sage.CommonDataService;
 import com.da.sage.assistant.service.sage.CostProfitService;
-import com.da.sage.assistant.serviceStatic.FS;
 
+import io.vertx.config.ConfigRetriever;
+import io.vertx.config.ConfigRetrieverOptions;
+import io.vertx.config.ConfigStoreOptions;
 import io.vertx.core.Vertx;
 import io.vertx.core.json.JsonArray;
 import io.vertx.core.json.JsonObject;
@@ -26,15 +34,18 @@ public class TestCostOfPn {
   @BeforeAll
   public static void setup(Vertx vertx, VertxTestContext tc) throws Throwable {
     log.info("Test Setup...");
-    FS.setup(vertx);
+    ConfigRetrieverOptions options = new ConfigRetrieverOptions()
+        .addStore(new ConfigStoreOptions()
+            .setType("file")
+            .setConfig(new JsonObject()
+                .put("path", "src/main/resources/conf/config-dev.json")));
 
-    AppConfig.setupPeriod(vertx, "src/main/resources/config-dev.json", 1000)
-        .compose(v -> {
-          DB.setupDB();
-          MybatisHelper.setupMybatis();
-          return CommonDataService.initCommonData();
-        })
-        .onComplete(ar -> tc.completeNow());
+    ConfigRetriever retriever = ConfigRetriever.create(vertx, options);
+    JsonObject config = retriever.getConfig().await();
+    DB.setupDB(vertx, config);
+    MybatisHelper.setupMybatis();
+
+    tc.completeNow();
   }
 
   private static double[] totals(JsonArray rows) {

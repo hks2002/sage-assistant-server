@@ -2,7 +2,7 @@
  * @Author                : Robert Huang<56649783@qq.com>                                                              *
  * @CreatedDate           : 2026-12-14 10:10:19                                                                        *
  * @LastEditors           : Robert Huang<56649783@qq.com>                                                              *
- * @LastEditDate          : 2026-12-14 10:10:19                                                                        *
+ * @LastEditDate          : 2026-12-21 00:35:31                                                                        *
  * @CopyRight             : Dedienne Aerospace China ZhuHai                                                            *
  **********************************************************************************************************************/
 package com.da.sage.assistant.serviceStatic;
@@ -11,7 +11,6 @@ import java.security.MessageDigest;
 
 import io.vertx.core.Future;
 import io.vertx.core.Vertx;
-import io.vertx.core.file.FileSystem;
 import lombok.extern.log4j.Log4j2;
 
 @Log4j2
@@ -19,11 +18,9 @@ public class FS {
   // Static class, must be initialized, be careful the null value
 
   public static volatile Vertx vertx = null;
-  public static volatile FileSystem fs = null;
 
   public static void setup(Vertx vertx) {
     FS.vertx = vertx;
-    FS.fs = vertx.fileSystem();
   }
 
   /**

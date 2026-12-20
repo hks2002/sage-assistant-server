@@ -202,8 +202,8 @@
           </archive>
           <!-- config files are provided outside the jar via the conf and options args -->
           <excludes>
-            <exclude>config*.json</exclude>
-            <exclude>vertx-options*.json</exclude>
+            <exclude>conf/config-dev.json</exclude>
+            <exclude>conf/config-prod.json</exclude>
           </excludes>
         </configuration>
       </plugin>

@@ -2,7 +2,7 @@
  * @Author                : Robert Huang<56649783@qq.com>                                                              *
  * @CreatedDate           : 2026-12-14 10:20:54                                                                        *
  * @LastEditors           : Robert Huang<56649783@qq.com>                                                              *
- * @LastEditDate          : 2026-12-14 12:56:59                                                                        *
+ * @LastEditDate          : 2026-12-21 00:40:36                                                                        *
  * @CopyRight             : Dedienne Aerospace China ZhuHai                                                            *
  **********************************************************************************************************************/
 package com.da.sage.assistant.service.sage;
@@ -11,7 +11,6 @@ import java.util.List;
 import java.util.TreeMap;
 
 import com.da.sage.assistant.db.DB;
-import com.da.sage.assistant.serviceStatic.FS;
 import com.da.sage.assistant.utils.DataUtils;
 
 import io.vertx.core.Future;
@@ -67,10 +66,10 @@ public class DataQuerySumService {
 
             if (params.containsKey("CurrencyTo") && params.containsKey("CurrencyDate")) {
               String currencyTo = params.getString("CurrencyTo");
-              return FS.vertx.executeBlocking(
-                  () -> DataUtils.groupSum(data, sumGroupBy, sumFields, JsonObject.of("Currency", currencyTo)));
+              return Future.succeededFuture(
+                  DataUtils.groupSum(data, sumGroupBy, sumFields, JsonObject.of("Currency", currencyTo)));
             } else {
-              return FS.vertx.executeBlocking(() -> DataUtils.groupSum(data, sumGroupBy, sumFields, JsonObject.of()));
+              return Future.succeededFuture(DataUtils.groupSum(data, sumGroupBy, sumFields, JsonObject.of()));
             }
 
           } else {

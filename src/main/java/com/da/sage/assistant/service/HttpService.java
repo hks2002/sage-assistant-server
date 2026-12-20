@@ -1,9 +1,15 @@
+/***********************************************************************************************************************
+ * @Author                : Robert Huang<56649783@qq.com>                                                              *
+ * @CreatedDate           : 2026-12-21 00:15:07                                                                        *
+ * @LastEditors           : Robert Huang<56649783@qq.com>                                                              *
+ * @LastEditDate          : 2026-12-21 00:37:53                                                                        *
+ * @CopyRight             : Dedienne Aerospace China ZhuHai                                                            *
+ **********************************************************************************************************************/
 package com.da.sage.assistant.service;
 
 import com.da.sage.assistant.serviceStatic.FS;
 
 import io.vertx.core.Future;
-import io.vertx.core.Vertx;
 import io.vertx.core.buffer.Buffer;
 import io.vertx.core.http.HttpMethod;
 import io.vertx.ext.web.client.HttpRequest;
@@ -15,7 +21,7 @@ import netscape.javascript.JSObject;
 
 @Log4j2
 public class HttpService {
-  private static volatile WebClient client = WebClient.create(FS.vertx == null ? Vertx.vertx() : FS.vertx,
+  private static volatile WebClient client = WebClient.create(FS.vertx,
       new WebClientOptions().setTrustAll(true).setVerifyHost(false));
 
   public static Future<String> get(String url) {

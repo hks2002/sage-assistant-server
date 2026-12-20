@@ -2,7 +2,7 @@
  * @Author                : Robert Huang<56649783@qq.com>                                                              *
  * @CreatedDate           : 2026-12-14 10:08:29                                                                        *
  * @LastEditors           : Robert Huang<56649783@qq.com>                                                              *
- * @LastEditDate          : 2026-12-14 10:08:29                                                                        *
+ * @LastEditDate          : 2026-12-20 20:45:44                                                                        *
  * @CopyRight             : Dedienne Aerospace China ZhuHai                                                            *
  **********************************************************************************************************************/
 package com.da.sage.assistant;
@@ -20,10 +20,11 @@ import lombok.extern.log4j.Log4j2;
 public class WebServerVerticle extends VerticleBase {
   @Override
   public Future<?> start() {
-    JsonObject httpConfig = config().getJsonObject("http");
+    JsonObject config = config();
+    JsonObject httpConfig = config.getJsonObject("http");
 
     return vertx.createHttpServer(new HttpServerOptions(httpConfig))
-        .requestHandler(RootRouter.create(vertx))
+        .requestHandler(RootRouter.create(vertx, config))
         .webSocketHandler(new WebSocketHandler())
         .listen().onSuccess(http -> {
           log.info("HTTP server started on port {}", http.actualPort());

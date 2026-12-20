@@ -1,6 +1,12 @@
+/***********************************************************************************************************************
+ * @Author                : Robert Huang<56649783@qq.com>                                                              *
+ * @CreatedDate           : 2026-12-20 20:43:43                                                                        *
+ * @LastEditors           : Robert Huang<56649783@qq.com>                                                              *
+ * @LastEditDate          : 2026-12-20 20:44:38                                                                        *
+ * @CopyRight             : Dedienne Aerospace China ZhuHai                                                            *
+ **********************************************************************************************************************/
 package com.da.sage.assistant.router;
 
-import com.da.sage.assistant.AppConfig;
 import com.da.sage.assistant.handler.RequestGuardHandler;
 import com.da.sage.assistant.router.subRouter.ChartRouter;
 import com.da.sage.assistant.router.subRouter.DataQueryRouter;
@@ -9,9 +15,9 @@ import com.da.sage.assistant.router.subRouter.LogRouter;
 import com.da.sage.assistant.router.subRouter.RoleRouter;
 import com.da.sage.assistant.router.subRouter.ServerRouter;
 import com.da.sage.assistant.router.subRouter.UserRouter;
-import com.da.sage.assistant.serviceStatic.FS;
 
 import io.vertx.core.Vertx;
+import io.vertx.core.json.JsonObject;
 import io.vertx.ext.web.Router;
 import io.vertx.ext.web.handler.BodyHandler;
 import io.vertx.ext.web.handler.SessionHandler;
@@ -21,12 +27,12 @@ import lombok.extern.log4j.Log4j2;
 
 @Log4j2
 public class RootRouter {
-  public static Router create(Vertx vertx) {
-    var sessionConfig = AppConfig.config.getJsonObject("session");
-    var uploadConfig = AppConfig.config.getJsonObject("upload");
+  public static Router create(Vertx vertx, JsonObject config) {
+    var sessionConfig = config.getJsonObject("session", new JsonObject());
+    var uploadConfig = config.getJsonObject("upload", new JsonObject());
 
     // session
-    SessionStore sessionStore = LocalSessionStore.create(FS.vertx);
+    SessionStore sessionStore = LocalSessionStore.create(vertx);
     SessionHandler sessionHandler = SessionHandler.create(sessionStore);
     Long timeOut = sessionConfig.getLong("sessionTimeout");
     sessionHandler

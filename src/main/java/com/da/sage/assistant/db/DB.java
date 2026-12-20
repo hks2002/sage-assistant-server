@@ -2,7 +2,7 @@
  * @Author                : Robert Huang<56649783@qq.com>                                                              *
  * @CreatedDate           : 2026-12-14 09:57:36                                                                        *
  * @LastEditors           : Robert Huang<56649783@qq.com>                                                              *
- * @LastEditDate          : 2026-12-14 09:59:10                                                                        *
+ * @LastEditDate          : 2026-12-20 21:48:52                                                                        *
  * @CopyRight             : Dedienne Aerospace China ZhuHai                                                            *
  **********************************************************************************************************************/
 package com.da.sage.assistant.db;
@@ -14,11 +14,10 @@ import java.util.TreeMap;
 
 import org.apache.ibatis.mapping.MappedStatement;
 
-import com.da.sage.assistant.AppConfig;
 import com.da.sage.assistant.service.sage.CommonDataService;
-import com.da.sage.assistant.serviceStatic.FS;
 
 import io.vertx.core.Future;
+import io.vertx.core.Vertx;
 import io.vertx.core.json.JsonArray;
 import io.vertx.core.json.JsonObject;
 import io.vertx.core.net.ClientSSLOptions;
@@ -43,14 +42,16 @@ import lombok.extern.log4j.Log4j2;
 public class DB {
   public static final Map<String, Pool> pools = new HashMap<>();
   public static final Map<String, DB_TYPE> dbTypes = new HashMap<>();
+  public static JsonObject config = null;
 
-  public static void setupDB() {
+  public static void setupDB(Vertx vertx, JsonObject config) {
     // to skip if already initialized
     if (pools.size() > 0) {
       return;
     }
 
-    JsonArray dataSource = AppConfig.config.getJsonArray("dataSource");
+    DB.config = config;
+    JsonArray dataSource = config.getJsonArray("dataSource");
 
     for (int i = 0; i < dataSource.size(); i++) {
       JsonObject db = dataSource.getJsonObject(i);
@@ -71,7 +72,7 @@ public class DB {
         case MYSQL -> MySQLBuilder.pool()
             .with(poolOptions)
             .connectingTo(new MySQLConnectOptions(dbConfig).setSslOptions(new ClientSSLOptions().setTrustAll(true)))
-            .using(FS.vertx)
+            .using(vertx)
             .build();
         case MSSQL, SQLSERVER -> {
           // vertx jdbc pool with the mssql jdbc driver, connections are created,
@@ -84,7 +85,7 @@ public class DB {
               .put("password", dbConfig.getString("password"));
           JDBCConnectOptions connectOptions = new JDBCConnectOptions(jdbcConfig)
               .setQueryTimeout(dbConfig.getInteger("queryTimeout", 25));
-          yield JDBCPool.pool(FS.vertx, connectOptions, poolOptions);
+          yield JDBCPool.pool(vertx, connectOptions, poolOptions);
         }
       };
 
@@ -140,7 +141,7 @@ public class DB {
       log.trace("{} result: {}", sqlId, list);
       long end = System.nanoTime();
       long duration = end - start;
-      if (duration > AppConfig.config.getLong("sqlSlowThreshold", 3_000_000_000L)) {
+      if (duration > config.getLong("sqlSlowThreshold", 3_000_000_000L)) {
         log.warn("{} seconds: {}\n{}", sqlId, duration / 1_000_000_000.0, sql);
       } else {
         log.debug("{} seconds: {}\n{}", sqlId, duration / 1_000_000_000.0, sql);

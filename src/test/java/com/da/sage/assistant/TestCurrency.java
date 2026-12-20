@@ -1,3 +1,10 @@
+/***********************************************************************************************************************
+ * @Author                : Robert Huang<56649783@qq.com>                                                              *
+ * @CreatedDate           : 2026-12-20 22:13:38                                                                        *
+ * @LastEditors           : Robert Huang<56649783@qq.com>                                                              *
+ * @LastEditDate          : 2026-12-20 22:13:38                                                                        *
+ * @CopyRight             : Dedienne Aerospace China ZhuHai                                                            *
+ **********************************************************************************************************************/
 package com.da.sage.assistant;
 
 import org.junit.jupiter.api.Assertions;
@@ -8,9 +15,12 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import com.da.sage.assistant.db.DB;
 import com.da.sage.assistant.db.MybatisHelper;
 import com.da.sage.assistant.service.sage.CurrencyService;
-import com.da.sage.assistant.serviceStatic.FS;
 
+import io.vertx.config.ConfigRetriever;
+import io.vertx.config.ConfigRetrieverOptions;
+import io.vertx.config.ConfigStoreOptions;
 import io.vertx.core.Vertx;
+import io.vertx.core.json.JsonObject;
 import io.vertx.junit5.VertxExtension;
 import io.vertx.junit5.VertxTestContext;
 import lombok.extern.log4j.Log4j2;
@@ -22,14 +32,18 @@ public class TestCurrency {
   @BeforeAll
   public static void setup(Vertx vertx, VertxTestContext tc) throws Throwable {
     log.info("Test Setup...");
-    FS.setup(vertx);
+    ConfigRetrieverOptions options = new ConfigRetrieverOptions()
+        .addStore(new ConfigStoreOptions()
+            .setType("file")
+            .setConfig(new JsonObject()
+                .put("path", "src/main/resources/conf/config-dev.json")));
 
-    AppConfig.setupPeriod(vertx, "src/main/resources/config-dev.json", 1000)
-        .onComplete(ar -> {
-          DB.setupDB();
-          MybatisHelper.setupMybatis();
-          tc.completeNow();
-        });
+    ConfigRetriever retriever = ConfigRetriever.create(vertx, options);
+    JsonObject config = retriever.getConfig().await();
+    DB.setupDB(vertx, config);
+    MybatisHelper.setupMybatis();
+
+    tc.completeNow();
   }
 
   @Test
