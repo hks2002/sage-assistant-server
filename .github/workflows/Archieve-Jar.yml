@@ -15,13 +15,22 @@ jobs:
   build-and-archive:
     if: |
       github.event.workflow_run.conclusion == 'success' &&
-      startsWith(github.event.workflow_run.head_commit.message, 'chore(master): release')
+      contains(github.event.workflow_run.head_commit.message, 'release')
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+        with:
+          # Important, get tags need
+          fetch-depth: 0
 
+      - name: Get latest release tag
+        id: tag
+        run: |
+          TAG=$(git describe --tags --abbrev=0)
+          echo "tag_name=$TAG" >> "$GITHUB_OUTPUT"
+          
       - name: Install JDK
         uses: actions/setup-java@v6
         with:
@@ -32,7 +41,8 @@ jobs:
       - name: Build JAR
         run: mvn -B clean package -DskipTests
 
-      - name: Upload JAR to GitHub Release Assets
-        uses: softprops/action-gh-release@v2
+      - name: Upload to Release
+        uses: softprops/action-gh-release@v3
         with:
+          tag_name: ${{ steps.tag.outputs.tag_name }}
           files: target/sage-assistant-server.jar
