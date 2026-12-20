@@ -50,6 +50,7 @@ jdbcclient
 jndi
 JPYUSD
 jvmarg
+kinotic
 ldaps
 logback
 Mapperbuilder
