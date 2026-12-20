@@ -1,4 +1,4 @@
-name: Build Test Release
+name: Build-Test-Release
 on:
   workflow_dispatch:
   push:
@@ -15,11 +15,8 @@ permissions:
   issues: write
 
 jobs:
-  build-test-release:
-    strategy:
-      matrix:
-        os: [ubuntu-latest]
-    runs-on: ${{ matrix.os }}
+  build-test:
+    runs-on: ubuntu-latest
 
     steps:
       - name: Checkout
@@ -43,4 +40,17 @@ jobs:
           token: ${{ secrets.GITHUB_TOKEN }}
           config-file: .release.config.json
           manifest-file: .release.version.json
+  release:
+    needs: build-test
+    runs-on: ubuntu-latest
 
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - uses: googleapis/release-please-action@v5
+        with:
+          #package-name: release-please-action
+          token: ${{ secrets.GITHUB_TOKEN }}
+          config-file: .release.config.json
+          manifest-file: .release.version.json
