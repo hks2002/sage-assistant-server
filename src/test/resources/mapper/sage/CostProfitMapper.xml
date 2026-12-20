@@ -1,0 +1,384 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.da.sage.assistant.mapper.sage.CostProfitMapper">
+  <!-- Open L2 Cache under Namespace: 1 Hour -->
+  <cache flushInterval="3600000" size="100"/>
+  <sql id="T_SALES_ORDER_LINES_OF_PN">
+    -- sales orders
+    SELECT
+      SORDERQ.YSOH_PJT_0 AS ProjectNO,
+      IIF (
+        SORDERQ.YSOQ_PJTORI_0 = '',
+        SORDERQ.YSOH_PJT_0,
+        SORDERQ.YSOQ_PJTORI_0
+      ) AS OriProjectNO,
+      SORDERP.SALFCY_0 AS OrderSite,
+      SORDERP.ITMREF_0 AS PN,
+      SORDERQ.QTY_0 AS ProjectQty,
+      SORDER.ORDDAT_0 AS OrderDate,
+      SORDERP.SOHNUM_0 AS OrderNO,
+      SORDERP.SOPLIN_0 AS OrderLine,
+      IIF (SORDERQ.SOQSTA_0 = 3, 'Closed', 'Open') AS OrderStatus,
+      COMPANY.ACCCUR_0 AS Currency,
+      ROUND(
+        SORDERP.NETPRI_0 * SORDERQ.QTY_0 * SORDER.CHGRAT_0,
+        2
+      ) AS SalesAmount,
+      ROUND(
+        SORDERP.NETPRI_0 * SORDERQ.QTY_0 * SORDER.CHGRAT_0 * SORDER.ORDATI_0 / NULLIF(SORDER.ORDNOT_0, 0),
+        2
+      ) AS SalesAmountWithTax
+    FROM
+      EXPLOIT.SORDERP SORDERP
+      INNER JOIN EXPLOIT.SORDERQ SORDERQ ON (
+        SORDERQ.SOHNUM_0 = SORDERP.SOHNUM_0
+        AND SORDERQ.SOPLIN_0 = SORDERP.SOPLIN_0
+      )
+      INNER JOIN EXPLOIT.SORDER SORDER ON SORDERP.SOHNUM_0 = SORDER.SOHNUM_0
+      INNER JOIN EXPLOIT.COMPANY COMPANY ON COMPANY.MAIFCY_0 = SORDER.SALFCY_0
+    WHERE
+      SORDERP.NETPRI_0 > 0
+      AND SORDERP.ITMREF_0 = #{PN}
+      <include refid="com.da.sage.assistant.mapper.sage.SalesOrderMapper.W_SALES_ORDER_SITE"/> 
+      <include refid="com.da.sage.assistant.mapper.sage.SalesOrderMapper.W_SALES_ORDER_LINE_STATUS"/> 
+      <include refid="com.da.sage.assistant.mapper.sage.SalesOrderMapper.W_SALES_ORDER_CUSTOMER"/>
+    ORDER BY
+      SORDERP.SALFCY_0 DESC,
+      SORDER.ORDDAT_0 DESC
+    OFFSET
+      #{offset} ROWS
+      FETCH NEXT
+      #{limit} ROWS ONLY
+  </sql>
+  <select id="SALES_ORDER_LINES_OF_PN" resultType="java.util.Map">
+    <include refid="T_SALES_ORDER_LINES_OF_PN"/>
+  </select>
+  <sql id="T_PROVIDE_QTY_FROM_T00">
+    -- The provided projectNO and Qty for closed sales order
+    -- The provided projectNO maybe from other project / stock project
+    SELECT DISTINCT
+      STOJOU.STOFCY_0 AS OrderSite,
+      STOJOU.VCRNUMORI_0 AS OrderNO,
+      STOJOU.VCRLINORI_0 AS OrderLine,
+      T00.ProjectNO,
+      T00.OriProjectNO,
+      T00.ProjectQty,
+      IIF (
+        LEN (STOJOU.SERNUM_0) > 6
+        AND SUBSTRING(RIGHT(STOJOU.SERNUM_0, 4), 1, 1) = '-',
+        SUBSTRING(STOJOU.SERNUM_0, 1, LEN (STOJOU.SERNUM_0) - 4),
+        STOJOU.PJT_0
+      ) AS ProvideProjectNO,
+      IIF (
+        LEN (STOJOU.SERNUM_0) > 6
+        AND SUBSTRING(RIGHT(STOJOU.SERNUM_0, 4), 1, 1) = '-',
+        COUNT(STOJOU.SERNUM_0) OVER (
+          PARTITION BY
+            STOJOU.STOFCY_0,
+            STOJOU.VCRNUMORI_0,
+            STOJOU.VCRLINORI_0,
+            STOJOU.LOT_0
+        ),
+        T00.ProjectQty
+      ) AS ProvideQty
+    FROM
+      T00
+      INNER JOIN EXPLOIT.STOJOU STOJOU ON (
+        STOJOU.STOFCY_0 = T00.OrderSite
+        AND STOJOU.VCRNUMORI_0 = T00.OrderNO
+        AND STOJOU.VCRLINORI_0 = T00.OrderLine
+      )
+      -- Confirm delivery line is valid, delivery line maybe deleted
+      INNER JOIN EXPLOIT.SDELIVERYD SDELIVERYD ON (
+        STOJOU.VCRNUM_0 = SDELIVERYD.SDHNUM_0
+        AND STOJOU.VCRLIN_0 = SDELIVERYD.SDDLIN_0
+      )
+    WHERE
+      STOJOU.VCRTYP_0 = 4
+      -- 4: delivery; do not delete, index required, otherwise performance issue
+      AND REGFLG_0 = 1
+      -- 1: valid delivery line
+      -- 2: invalid delivery line
+      AND T00.OrderStatus = 'Closed'
+  </sql>
+  <select id="PN_PROVIDE_QTY" resultType="java.util.Map">
+    -- provide qty
+    WITH
+      T00 AS (
+      <include refid="T_SALES_ORDER_LINES_OF_PN"/>),
+      T01 AS (
+      <include refid="T_PROVIDE_QTY_FROM_T00"/>),
+      T02 AS (
+        SELECT
+          OrderSite,
+          OrderNO,
+          OrderLine,
+          SUM(ProvideQty) AS TotalProvided
+        FROM
+          T01
+        GROUP BY
+          OrderSite,
+          OrderNO,
+          OrderLine
+      )
+      -- provide qty by stock delivery history
+    SELECT
+      *
+    FROM
+      T01
+    UNION ALL
+    -- provide qty remaining, fall back to projectNO itself
+    SELECT
+      T00.OrderSite,
+      T00.OrderNO,
+      T00.OrderLine,
+      T00.ProjectNO,
+      T00.OriProjectNO,
+      T00.ProjectQty,
+      T00.ProjectNO AS ProvideProjectNO,
+      T00.ProjectQty - ISNULL(T02.TotalProvided, 0) AS ProvideQty
+    FROM
+      T00
+      LEFT JOIN T02 ON (
+        T00.OrderSite = T02.OrderSite
+        AND T00.OrderNO = T02.OrderNO
+        AND T00.OrderLine = T02.OrderLine
+      )
+  </select>
+  <select id="PROJECT_TOTAL_QTY" resultType="java.util.Map">
+    -- PROJECT_TOTAL_QTY via OPENJSON: T01 rows passed in as JSON string
+    WITH
+      T01 AS (
+        SELECT DISTINCT
+          *
+        FROM
+          OPENJSON (N'${OrderSiteProjectNOJson}')
+        WITH
+          (
+            OrderSite nvarchar (5) '$.OrderSite',
+            ProjectNO nvarchar (25) '$.ProjectNO'
+          )
+      )
+    SELECT
+      T01.OrderSite,
+      T01.ProjectNO,
+      SUM(PO_WO.TotalQty) AS TotalQty
+    FROM
+      T01
+      INNER JOIN (
+        -- PO:
+        SELECT
+          OPPOR.SALFCY_0 AS OrderSite,
+          OPPOR.OPPNUM_0 AS ProjectNO,
+          SUM(PORDERQ.QTYSTU_0) AS TotalQty
+        FROM
+          EXPLOIT.OPPOR OPPOR
+          INNER JOIN EXPLOIT.PORDERP PORDERP ON (
+            OPPOR.SALFCY_0 = PORDERP.PRHFCY_0
+            AND OPPOR.OPPNUM_0 = PORDERP.PJT_0
+            AND PORDERP.ITMREF_0 = OPPOR.OPPEXTNUM_0
+          )
+          INNER JOIN EXPLOIT.PORDERQ PORDERQ ON (
+            PORDERP.POHNUM_0 = PORDERQ.POHNUM_0
+            AND PORDERP.POPLIN_0 = PORDERQ.POPLIN_0
+          )
+          INNER JOIN T01 ON (
+            OPPOR.SALFCY_0 = T01.OrderSite
+            AND OPPOR.OPPNUM_0 = T01.ProjectNO
+          )
+        WHERE
+          PORDERQ.LINAMT_0 > 0
+        GROUP BY
+          OPPOR.SALFCY_0,
+          OPPOR.OPPNUM_0
+        UNION ALL
+        -- WO:
+        SELECT
+          OPPOR.SALFCY_0 AS OrderSite,
+          OPPOR.OPPNUM_0 AS ProjectNO,
+          SUM(MFGITM.EXTQTY_0) AS TotalQty
+        FROM
+          EXPLOIT.OPPOR OPPOR
+          INNER JOIN EXPLOIT.MFGITM MFGITM ON (
+            OPPOR.SALFCY_0 = MFGITM.MFGFCY_0
+            AND OPPOR.OPPNUM_0 = MFGITM.PJT_0
+            AND MFGITM.ITMREF_0 = OPPOR.OPPEXTNUM_0
+          )
+          INNER JOIN T01 ON (
+            OPPOR.SALFCY_0 = T01.OrderSite
+            AND OPPOR.OPPNUM_0 = T01.ProjectNO
+          )
+        GROUP BY
+          OPPOR.SALFCY_0,
+          OPPOR.OPPNUM_0
+      ) AS PO_WO ON (
+        T01.OrderSite = PO_WO.OrderSite
+        AND PO_WO.ProjectNO = T01.ProjectNO
+      )
+    GROUP BY
+      T01.OrderSite,
+      T01.ProjectNO
+  </select>
+  <select id="PURCHASE_DETAILS" resultType="java.util.Map">
+    SELECT
+      PORDERP.PRHFCY_0 AS PurchaseSite,
+      PORDERP.PJT_0 AS PurchaseProjectNO,
+      PORDERQ.POHNUM_0 AS PurchaseNO,
+      PORDERQ.POPLIN_0 AS PurchaseLine,
+      PORDERQ.ITMREF_0 AS PurchasePN,
+      PORDERP.ITMDES1_0 AS Description,
+      PORDER.ORDDAT_0 AS PurchaseDate,
+      PORDER.BPSNUM_0 AS SupplierCode,
+      PORDERQ.QTYSTU_0 AS PurchaseQty,
+      PORDERQ.STU_0 AS Unit,
+      PORDERQ.NETCUR_0 AS LineCurrency,
+      PORDERP.NETPRI_0 AS LineNetPrice,
+      PORDERQ.LINAMT_0 AS LineAmount,
+      PORDERQ.LINATI_0 AS LineAmountWithTax,
+      PORDERQ.NETCUR_0 AS Currency,
+      PORDERQ.LINAMT_0 AS PurchaseAmount,
+      PORDERQ.LINATI_0 AS PurchaseAmountWithTax
+    FROM
+      EXPLOIT.PORDERP AS PORDERP
+      INNER JOIN EXPLOIT.PORDERQ AS PORDERQ ON (
+        PORDERP.POHNUM_0 = PORDERQ.POHNUM_0
+        AND PORDERP.POPLIN_0 = PORDERQ.POPLIN_0
+      )
+      INNER JOIN EXPLOIT.PORDER AS PORDER ON PORDERP.POHNUM_0 = PORDER.POHNUM_0
+      INNER JOIN (
+        SELECT DISTINCT
+          *
+        FROM
+          OPENJSON (N'${OrderSiteProjectNOJson}')
+        WITH
+          (
+            OrderSite nvarchar (5) '$.OrderSite',
+            ProjectNO nvarchar (25) '$.ProjectNO'
+          )
+      ) AS T00 ON (
+        T00.OrderSite = PORDERP.PRHFCY_0
+        AND T00.ProjectNO = PORDERP.PJT_0
+      )
+    WHERE
+      PORDERQ.LINAMT_0 > 0
+  </select>
+  <sql id="T_SALES_ORDER_LINES_OF_PROJECT_PROFIT">
+    SELECT
+      SORDERQ.YSOH_PJT_0 AS ProjectNO,
+      IIF (
+        SORDERQ.YSOQ_PJTORI_0 = '',
+        SORDERQ.YSOH_PJT_0,
+        SORDERQ.YSOQ_PJTORI_0
+      ) AS OriProjectNO,
+      SORDERP.SALFCY_0 AS OrderSite,
+      SORDERP.SOHNUM_0 AS OrderNO,
+      SORDERP.SOPLIN_0 AS OrderLine,
+      SORDER.ORDDAT_0 AS OrderDate,
+      SORDERQ.QTY_0 AS ProjectQty,
+      SORDERP.ITMREF_0 AS PN,
+      SORDERP.ITMDES1_0 + IIF (
+        SORDERP.ITMDES2_0 = '',
+        '',
+        ' ' + SORDERP.ITMDES2_0
+      ) + IIF (
+        SORDERP.ITMDES3_0 = '',
+        '',
+        ' ' + SORDERP.ITMDES3_0
+      ) AS Description,
+      ITMMASTER.CCE_1 AS PnProgramCode,
+      ITMMASTER.CCE_1 AS PnFamilyCode,
+      ITMMASTER.TSICOD_0 AS PnGroup1Code,
+      ITMMASTER.TSICOD_1 AS PnGroup2Code,
+      ITMMASTER.TSICOD_2 AS PnGroup3Code,
+      BPCUSTOMER.BPCNUM_0 AS CustomerCode,
+      BPCUSTOMER.BCGCOD_0 AS CustomerCategoryCode,
+      BPCUSTOMER.TSCCOD_0 AS CustomerTypeCode,
+      BPCUSTOMER.TSCCOD_1 AS CustomerGeoRegionCode,
+      SORDERP.REP1_0 AS RepresentativeCode,
+      COMPANY.ACCCUR_0 AS Currency,
+      ROUND(
+        SORDERP.NETPRI_0 * SORDERQ.QTY_0 * SORDER.CHGRAT_0,
+        2
+      ) AS SalesAmount,
+      ROUND(
+        SORDERP.NETPRI_0 * SORDERQ.QTY_0 * SORDER.CHGRAT_0 * SORDER.ORDATI_0 / NULLIF(SORDER.ORDNOT_0, 0),
+        2
+      ) AS SalesAmountWithTax,
+      IIF (SORDERQ.SOQSTA_0 = 3, 'Closed', 'Open') AS OrderStatus
+    FROM
+      EXPLOIT.SORDERP SORDERP
+      INNER JOIN EXPLOIT.SORDERQ SORDERQ ON (
+        SORDERQ.SOHNUM_0 = SORDERP.SOHNUM_0
+        AND SORDERQ.SOPLIN_0 = SORDERP.SOPLIN_0
+      )
+      INNER JOIN EXPLOIT.SORDER SORDER ON SORDERP.SOHNUM_0 = SORDER.SOHNUM_0
+      INNER JOIN EXPLOIT.COMPANY COMPANY ON COMPANY.MAIFCY_0 = SORDER.SALFCY_0
+      INNER JOIN EXPLOIT.BPCUSTOMER BPCUSTOMER ON SORDER.BPCORD_0 = BPCUSTOMER.BPCNUM_0
+      INNER JOIN ITMMASTER ITMMASTER ON SORDERP.ITMREF_0 = ITMMASTER.ITMREF_0
+    WHERE
+      SORDERP.NETPRI_0 > 0 
+      <include refid="com.da.sage.assistant.mapper.sage.SalesOrderMapper.W_SALES_ORDER"/>
+  </sql>
+  <select id="SALES_ORDER_LINES_OF_PROJECT_PROFIT" resultType="java.util.Map">
+    <include refid="T_SALES_ORDER_LINES_OF_PROJECT_PROFIT"/>
+  </select>
+  <select id="PROJECT_PROFIT_PROVIDE_QTY" resultType="java.util.Map">
+    -- provide qty
+    WITH
+      T00 AS (
+        SELECT DISTINCT
+          *
+        FROM
+          OPENJSON (N'${OrderLineJson}')
+        WITH
+          (
+            OrderSite nvarchar (5) '$.OrderSite',
+            OrderNO nvarchar (25) '$.OrderNO',
+            OrderLine nvarchar (5) '$.OrderLine',
+            ProjectNO nvarchar (25) '$.ProjectNO',
+            OriProjectNO nvarchar (25) '$.OriProjectNO',
+            ProjectQty decimal(18, 6) '$.ProjectQty',
+            OrderStatus nvarchar (10) '$.OrderStatus',
+            ProvideQty decimal(18, 6) '$.ProvideQty'
+          )
+      ),
+      T01 AS (
+      <include refid="T_PROVIDE_QTY_FROM_T00"/>),
+      T02 AS (
+        SELECT
+          OrderSite,
+          OrderNO,
+          OrderLine,
+          SUM(ProvideQty) AS TotalProvided
+        FROM
+          T01
+        GROUP BY
+          OrderSite,
+          OrderNO,
+          OrderLine
+      )
+      -- provide qty by stock delivery history
+    SELECT
+      *
+    FROM
+      T01
+    UNION ALL
+    -- provide qty remaining, fall back to projectNO itself
+    SELECT
+      T00.OrderSite,
+      T00.OrderNO,
+      T00.OrderLine,
+      T00.ProjectNO,
+      T00.OriProjectNO,
+      T00.ProjectQty,
+      T00.ProjectNO AS ProvideProjectNO,
+      T00.ProjectQty - ISNULL(T02.TotalProvided, 0) AS ProvideQty
+    FROM
+      T00
+      LEFT JOIN T02 ON (
+        T00.OrderSite = T02.OrderSite
+        AND T00.OrderNO = T02.OrderNO
+        AND T00.OrderLine = T02.OrderLine
+      )
+  </select>
+</mapper>

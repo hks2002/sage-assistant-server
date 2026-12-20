@@ -1,0 +1,63 @@
+{
+  "configName": "prod",
+  "http": {
+    "port": 8092
+  },
+  "session": {
+    "sessionTimeout": 1800000
+  },
+  "adminPassword": "SaAdmin",
+  "adServer": {
+    "url": "ldaps://srvadcn01.dedaero.lan:636",
+    "domain": "dedaero.lan",
+    "searchBase": "OU=Dedienne Aerospace,DC=dedaero,DC=lan"
+  },
+  "permissionManage": false,
+  "idMinLength": 16,
+  "dataSource": [
+    {
+      "type": "MYSQL",
+      "name": "sa",
+      "config": {
+        "host": "localhost",
+        "port": 3306,
+        "database": "sage_assistant",
+        "user": "sa",
+        "password": "Dedienne@2025!"
+      },
+      "options": {
+        "maxSize": 10,
+        "idleSize": 1,
+        "idleTimeout": 0,
+        "maxLifetime": 0
+      }
+    },
+    {
+      "type": "MSSQL",
+      "name": "sage",
+      "config": {
+        "host": "192.168.10.60",
+        "port": 1433,
+        "database": "x3prd",
+        "user": "BI",
+        "password": "BIDEDIENNE",
+        "queryTimeout": 25
+      },
+      "options": {
+        "maxSize": 16,
+        "connectionTimeout": 60,
+        "idleTimeout": 300,
+        "maxLifetime": 600
+      }
+    }
+  ],
+  "sqlSlowThreshold": 3000000000,
+  "dbCache": {
+    "threadSize": 16,
+    "cacheSize": 100,
+    "expireAfterWrite": 600000
+  },
+  "upload": {
+    "bodyLimit": -1
+  }
+}

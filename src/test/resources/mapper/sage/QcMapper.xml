@@ -1,0 +1,276 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.da.sage.assistant.mapper.sage.QcMapper">
+  <!-- Open L2 Cache under Namespace: 1 Hour -->
+  <sql id="T_NC_CATEGORY">
+    SELECT
+      IDENT2_0 AS NCCatCode,
+      TEXTE_0 AS NCCatName
+    FROM
+      EXPLOIT.ATEXTRA ATEXTRA
+    WHERE
+      ATEXTRA.CODFIC_0 = 'ATABDIV'
+      AND ATEXTRA.ZONE_0 = 'LNGDES'
+      AND ATEXTRA.IDENT1_0 = '1301' -- Category
+      <choose>
+        <when test=' NCCat == "ALL" or NCCat == null or NCCat == "" '></when> 
+        <otherwise>
+          AND (
+            UPPER(ATEXTRA.IDENT2_0) = UPPER(#{NCCat})
+            OR UPPER(ATEXTRA.TEXTE_0) = UPPER(#{NCCat})
+          )
+        </otherwise>
+      </choose> 
+      <choose>
+        <when test=' Language == null or Language == "" '>
+          AND ATEXTRA.LANGUE_0 = 'ENG'
+        </when> 
+        <otherwise>
+          AND ATEXTRA.LANGUE_0 = #{Language}
+        </otherwise>
+      </choose>
+  </sql>
+  <select id="NC_CATEGORY" resultType="java.util.Map">
+    <include refid="T_NC_CATEGORY" />
+    ORDER BY
+      NCCatCode ASC
+  </select>
+  <sql id="T_NC_TYPE">
+    SELECT
+      IDENT2_0 AS NCTypeCode,
+      TEXTE_0 AS NCTypeName
+    FROM
+      EXPLOIT.ATEXTRA ATEXTRA
+    WHERE
+      ATEXTRA.CODFIC_0 = 'ATABDIV'
+      AND ATEXTRA.ZONE_0 = 'LNGDES'
+      AND ATEXTRA.IDENT1_0 = '1305' -- Type
+      <choose>
+        <when test=' NCType == "ALL" or NCType == null or NCType == "" '></when> 
+        <otherwise>
+          AND (
+            UPPER(ATEXTRA.IDENT2_0) = UPPER(#{NCType})
+            OR UPPER(ATEXTRA.TEXTE_0) = UPPER(#{NCType})
+          )
+        </otherwise>
+      </choose> 
+      <choose>
+        <when test=' Language == null or Language == "" '>
+          AND ATEXTRA.LANGUE_0 = 'ENG'
+        </when> 
+        <otherwise>
+          AND ATEXTRA.LANGUE_0 = #{Language}
+        </otherwise>
+      </choose>
+  </sql>
+  <select id="NC_TYPE" resultType="java.util.Map">
+    <include refid="T_NC_TYPE" />
+    ORDER BY
+      NCTypeCode ASC
+  </select>
+  <cache flushInterval="3600000" size="100" />
+  <sql id="W_NC_RE_CAT">
+    -- Request Category
+    <choose>
+      <when test=' NCRECat == "ALL" or NCRECat == null or NCRECat == "" '>
+        --- ONLY REN[NC entry], RFN[NC final] RCL[Complaint]
+        AND SERREQUEST.YSRE_CATEG_0 IN ('REN', 'RFN', 'RCL')
+      </when> 
+      <otherwise>
+        AND SERREQUEST.YSRE_CATEG_0 = #{NCRECat}
+      </otherwise>
+    </choose>
+  </sql>
+  <sql id="W_RE_SITE">
+    -- Site
+    <choose>
+      <when test=' Site == "ALL" or Site == null or Site == "" '></when> 
+      <when test=' Site == "CHINA" '>
+        AND SERREQUEST.SALFCY_0 IN ('ZHU', 'HKG', 'YSH', 'GZH')
+      </when> 
+      <otherwise>
+        AND SERREQUEST.SALFCY_0 = #{Site}
+      </otherwise>
+    </choose>
+  </sql>
+  <sql id="W_NC_CUSTOMER">
+    -- Customer
+    <choose>
+      <when test=' Customer == "ALL" or Customer == null or Customer == "" '></when> 
+      <otherwise>
+        AND SERREQUEST.SREBPC_0 = #{Customer}
+      </otherwise>
+    </choose>
+  </sql>
+  <sql id="W_NC_SUPPLIER">
+    -- Supplier
+    <choose>
+      <when test=' Supplier == "ALL" or Supplier == null or Supplier == "" '></when> 
+      <otherwise>
+        AND SERREQUEST.YRNCBPS_0 = #{Supplier}
+      </otherwise>
+    </choose>
+  </sql>
+  <sql id="W_NC_QC">
+    -- QC
+    <choose>
+      <when test=' QC == "ALL" or QC == null or QC == "" '></when> 
+      <otherwise>
+        <bind name="col" value="'SERREQUEST.YSRE_USRNC_' + idx"/>
+        AND ${col} = #{QC}
+      </otherwise>
+    </choose>
+  </sql>
+  <sql id="W_NC_CATEGORY">
+    -- Category
+    <choose>
+      <when test=' NCCat == "ALL" or NCCat == null or NCCat == "" '></when> 
+      <otherwise>
+        <bind name="col" value="'SERREQUEST.YSRE_CATNC_' + idx"/>
+        AND ${col} = #{NCCat}
+      </otherwise>
+    </choose>
+  </sql>
+  <sql id="W_NC_TYPE">
+    -- Type
+    <choose>
+      <when test=' NCType == "ALL" or NCType == null or NCType == "" '></when> 
+      <otherwise>
+        <bind name="col" value="'SERREQUEST.YSRE_TYPNC_' + idx"/>
+        AND ${col} = #{NCType}
+      </otherwise>
+    </choose>
+  </sql>
+  <sql id="W_NC_DATE">
+    -- Date
+    <bind name="col" value="'SERREQUEST.YSRE_DATNC_' + idx"/> 
+    <if test="DateFrom != null and DateFrom != ''">
+      AND ${col} >= CONVERT(DATE, #{DateFrom}, 23)
+    </if> 
+    <if test="DateTo != null and DateTo != ''">
+      AND CONVERT(Date, #{DateTo}, 23) > ${col}
+    </if>
+  </sql>
+  <sql id="W_PROJECTNO">
+    -- Project NO
+    <if test="ProjectNO != null and ProjectNO != '' ">
+      AND SERREQUEST.YORIPJT_0 = #{ProjectNO}
+    </if>
+  </sql>
+  <sql id="W_NCNO">
+    -- Request NO
+    <if test="NCNO != null and NCNO != '' ">
+      AND SERREQUEST.SRENUM_0 = #{NCNO}
+    </if>
+  </sql>
+  <sql id="W_NC">
+    <include refid="W_RE_SITE" /> 
+    <include refid="W_NC_RE_CAT" /> 
+    <include refid="W_NC_CUSTOMER" /> 
+    <include refid="W_NC_SUPPLIER" /> 
+    <include refid="W_NC_DATE" /> 
+    <include refid="W_NC_QC" /> 
+    <include refid="W_NC_CATEGORY" /> 
+    <include refid="W_NC_TYPE" />
+  </sql>
+  <sql id="T_NC_LINE_DETAILS">
+    <foreach collection="{0,1,2,3,4,5,6,7,8,9,10,11}" item="idx" open="" close="" separator="&#10; UNION ALL &#10;">
+      <bind name="col_qc" value="'SERREQUEST.YSRE_USRNC_' + idx"/> 
+      <bind name="col_cat" value="'SERREQUEST.YSRE_CATNC_' + idx"/> 
+      <bind name="col_type" value="'SERREQUEST.YSRE_TYPNC_' + idx"/> 
+      <bind name="col_cri" value="'SERREQUEST.YSRE_CRIT_' + idx"/> 
+      <bind name="col_desc" value="'SERREQUEST.YSRE_DES_' + idx"/>
+      SELECT
+        SERREQUEST.YSRE_CATEG_0 AS RECat,
+        SERREQUEST.SALFCY_0 AS Site,
+        SERREQUEST.SRENUM_0 AS NCNo,
+        CAST(${idx + 1} AS INT) AS Line,
+        SERREQUEST.YSRE_DATNC_0 AS NCDate,
+        SERREQUEST.YORIPJT_0 AS ProjectNO,
+        SERREQUEST.SREDES_0 AS SreDescription,
+        ITMMASTER.ITMREF_0 AS PN,
+        ITMMASTER.ITMDES1_0 + IIF (
+          ITMMASTER.ITMDES2_0 = '',
+          '',
+          ' ' + ITMMASTER.ITMDES2_0
+        ) + IIF (
+          ITMMASTER.ITMDES3_0 = '',
+          '',
+          ' ' + ITMMASTER.ITMDES3_0
+        ) AS Description,
+        SERREQUEST.SREBPC_0 AS CustomerCode,
+        SERREQUEST.YRNCBPS_0 AS SupplierCode,
+        ${col_qc} AS QCCode,
+        ${col_cat} AS NCCatCode,
+        ${col_type} AS NCTypeCode,
+        CAST(${col_cri} AS INT) AS NCCir,
+        ${col_desc} AS NCDes
+      FROM
+        EXPLOIT.SERREQUEST
+        INNER JOIN ITMMASTER ITMMASTER ON SERREQUEST.SRETTR_0 = ITMMASTER.ITMREF_0
+      WHERE
+        1 = 1
+        AND ${col_cat} != '' 
+        <include refid="W_NC"/>
+    </foreach>
+  </sql>
+  <select id="NC_LINE_DETAILS" resultType="java.util.Map">
+    WITH
+      T0 AS (
+      <include refid="T_NC_LINE_DETAILS" />)
+    SELECT DISTINCT
+      ROW_NUMBER() OVER (
+        ORDER BY
+          T0.Site DESC,
+          T0.NCDate DESC,
+          T0.NCNo DESC,
+          T0.Line ASC
+      ) AS ItemNO,
+      T0.*
+    FROM
+      T0
+    ORDER BY
+      ItemNO ASC
+    OFFSET
+      #{offset} ROWS
+      FETCH NEXT
+      #{limit} ROWS ONLY
+  </select>
+  <select id="NC_LINE_DETAILS_CNT" resultType="java.util.Map">
+    WITH
+      T0 AS (
+      <include refid="T_NC_LINE_DETAILS" />)
+    SELECT DISTINCT
+      COUNT(1) AS Total
+    FROM
+      T0
+  </select>
+  <sql id="T_NC_T00_YEAR_MONTH_TARGET">
+    SELECT
+      T00.*,
+      1 AS LineCount,
+      <choose>
+        <when test=' Interval == "YEAR"'>
+          FORMAT(Year(T00.NCDate), '0000') AS Target
+        </when> 
+        <when test=' Interval == "MONTH"'>
+          FORMAT(Year(T00.NCDate), '0000') + '-' + FORMAT(MONTH(T00.NCDate), '00') AS Target
+        </when> 
+        <otherwise>
+          FORMAT(Year(T00.NCDate), '0000') AS Target
+        </otherwise>
+      </choose>
+    FROM
+      T00
+  </sql>
+  <select id="NC_LINE_COUNT_BY_TARGET" resultType="java.util.Map">
+    WITH
+      T00 AS (
+      <include refid="T_NC_LINE_DETAILS"/>) 
+      <include refid="T_NC_T00_YEAR_MONTH_TARGET"/>
+    ORDER BY
+      T00.Site DESC,
+      Target ASC
+  </select>
+  <!-- Yield: delivered projects grouped by NC times (0, 1, 2, >2), NC source REN/RFN -->
+</mapper>
