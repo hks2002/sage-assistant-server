@@ -32,7 +32,8 @@ jobs:
       - name: Build JAR
         run: mvn -B clean package -DskipTests
 
-      - name: Upload JAR to GitHub Release Assets
-        uses: softprops/action-gh-release@v2
+      - name: Upload to Release
+        uses: softprops/action-gh-release@v3
         with:
+          tag_name: ${{ steps.tag.outputs.tag_name }}
           files: target/sage-assistant-server.jar
