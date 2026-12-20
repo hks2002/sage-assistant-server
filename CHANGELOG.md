@@ -1,5 +1,12 @@
 # Changelog
 
+## [5.0.1](https://github.com/hks2002/sage-assistant-server/compare/v5.0.0...v5.0.1) (2026-12-20)
+
+
+### Bug Fixes
+
+* 🐛test ([8a3bfb2](https://github.com/hks2002/sage-assistant-server/commit/8a3bfb256f7db40a0c7a4430de673f227b2c5d15))
+
 ## [5.0.0](https://github.com/hks2002/sage-assistant-server/compare/v4.1.0...v5.0.0) (2026-12-20)
 
 
