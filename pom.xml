@@ -88,11 +88,6 @@
       <artifactId>vertx-mysql-client</artifactId>
       <version>${vertx.version}</version>
     </dependency>
-    <dependency>
-      <groupId>io.vertx</groupId>
-      <artifactId>vertx-pg-client</artifactId>
-      <version>${vertx.version}</version>
-    </dependency>
     <!-- ms client not stable yet, don't use it, using jdbc instead of -->
     <dependency>
       <groupId>io.vertx</groupId>
@@ -122,7 +117,7 @@
     </dependency>
     <dependency>
       <groupId>org.apache.poi</groupId>
-      <artifactId>poi-ooxml-lite</artifactId>
+      <artifactId>poi-ooxml</artifactId>
       <version>6.0.1</version>
     </dependency>
     <!-- cache -->
