@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.da.sage.assistant.mapper.sage.CommonMapper">
-  <cache flushInterval="3600000" size="100"/>
+  <cache flushInterval="3600000" size="100" />
   <select id="ALL_SITES" resultType="java.util.Map">
     SELECT
       TOP 100 FCY_0 AS Site
@@ -26,13 +26,13 @@
     WHERE
       1 = 1 
       <if test='User != null and User != ""'>
-        AND ( AUTILIS.USR_0 = #{User}
-            OR UPPER( AUTILIS.NOMUSR_0) LIKE '%' + UPPER(#{User}) + '%'
-            OR UPPER( AUTILIS.ADDEML_0) LIKE '%' + UPPER(#{User}) + '%' )
+        AND ( AUTILIS.USR_0 = #{User} OR UPPER(
+           AUTILIS.NOMUSR_0) LIKE '%' + UPPER(#{User}) + '%' OR UPPER( AUTILIS.ADDEML_0) LIKE '%' +
+           UPPER(#{User}) + '%' )
       </if>
   </sql>
   <select id="USERS" resultType="java.util.Map">
-    <include refid="T_USER"/>
+    <include refid="T_USER" />
     ORDER BY
       UserName ASC
   </select>
@@ -51,16 +51,17 @@
         WHERE
           PORDER.BUY_0 = AUTILIS.USR_0 
           <if test='Buyer != null and Buyer != ""'>
-            AND ( AUTILIS.USR_0 = #{Buyer}
-                OR UPPER( AUTILIS.NOMUSR_0) LIKE '%' + UPPER(#{Buyer}) + '%' )
+            AND ( AUTILIS.USR_0 = #{Buyer} OR UPPER(
+               AUTILIS.NOMUSR_0) LIKE '%' + UPPER(#{Buyer}) + '%' )
           </if>
       )
   </sql>
   <select id="BUYER_FIND_BY_LIKE" resultType="java.util.Map">
-    <include refid="T_BUYER"/>
+    <include refid="T_BUYER" />
     ORDER BY
       BuyerName ASC
-    OFFSET #{offset} ROWS FETCH NEXT #{limit} ROWS ONLY
+    OFFSET #{offset} ROWS FETCH NEXT #{limit}
+      ROWS ONLY
   </select>
   <sql id="T_QC">
     SELECT
@@ -77,13 +78,13 @@
         WHERE
           SERREQUEST.CREUSR_0 = AUTILIS.USR_0 
           <if test='QC != null and QC != ""'>
-            AND ( AUTILIS.USR_0 = #{QC}
-                OR UPPER( AUTILIS.NOMUSR_0) LIKE '%' + UPPER(#{QC}) + '%' )
+            AND ( AUTILIS.USR_0 = #{QC} OR UPPER(
+               AUTILIS.NOMUSR_0) LIKE '%' + UPPER(#{QC}) + '%' )
           </if>
       )
   </sql>
   <select id="QC_FIND_BY_LIKE" resultType="java.util.Map">
-    <include refid="T_QC"/>
+    <include refid="T_QC" />
     ORDER BY
       QCName ASC
     OFFSET #{offset} ROWS FETCH NEXT #{limit} ROWS ONLY
@@ -102,17 +103,19 @@
           EXPLOIT.SDELIVERYD SDELIVERYD
         WHERE
           SDELIVERYD.CREUSR_0 = AUTILIS.USR_0 
-          <if test='LogisticsOperator != null and LogisticsOperator != ""'>
-            AND ( AUTILIS.USR_0 = #{LogisticsOperator}
-                OR UPPER( AUTILIS.NOMUSR_0) LIKE '%' + UPPER(#{LogisticsOperator}) + '%' )
+          <if
+              test='LogisticsOperator != null and LogisticsOperator != ""'>
+            AND ( AUTILIS.USR_0 =
+               #{LogisticsOperator} OR UPPER( AUTILIS.NOMUSR_0) LIKE '%' + UPPER(#{LogisticsOperator}) + '%' )
           </if>
       )
   </sql>
   <select id="LOGISTICS_OPERATOR_FIND_BY_LIKE" resultType="java.util.Map">
-    <include refid="T_LOGISTICS_OPERATOR"/>
+    <include refid="T_LOGISTICS_OPERATOR" />
     ORDER BY
       LogisticsOperatorName ASC
-    OFFSET #{offset} ROWS FETCH NEXT #{limit} ROWS ONLY
+    OFFSET #{offset}
+      ROWS FETCH NEXT #{limit} ROWS ONLY
   </select>
   <sql id="T_SALES_REPRESENTATIVE">
     SELECT
@@ -122,67 +125,48 @@
       EXPLOIT.SALESREP SALESREP
     WHERE
       1 = 1 
-      <if test='Representative != null and Representative != ""'>
-        AND ( SALESREP.REPNUM_0 LIKE #{Representative} + '%'
-            OR UPPER( SALESREP.REPNAM_0) LIKE '%' + UPPER(#{Representative}) + '%' )
+      <if
+              test='Representative != null and Representative != ""'>
+        AND ( SALESREP.REPNUM_0 LIKE
+           #{Representative} + '%' OR UPPER( SALESREP.REPNAM_0) LIKE '%' + UPPER(#{Representative}) + '%' )
       </if>
   </sql>
   <select id="REPRESENTATIVE_FIND_BY_LIKE" resultType="java.util.Map">
-    <include refid="T_SALES_REPRESENTATIVE"/>
+    <include refid="T_SALES_REPRESENTATIVE" />
     ORDER BY
       RepresentativeName ASC
-    OFFSET #{offset} ROWS FETCH NEXT #{limit} ROWS ONLY
+    OFFSET #{offset} ROWS
+      FETCH NEXT #{limit} ROWS ONLY
   </select>
   <select id="SO_FIND_BY_LIKE" resultType="java.util.Map">
-    SELECT
-        SORDERQ.SOHNUM_0 AS OrderNO
-    FROM
-        EXPLOIT.SORDERQ SORDERQ
-    INNER JOIN EXPLOIT.SORDER SORDER ON SORDERQ.SOHNUM_0 = SORDER.SOHNUM_0
-    WHERE
-        UPPER( SORDERQ.SOHNUM_0) LIKE UPPER(#{OrderNO}) + '%'
-        <include refid="com.da.sage.assistant.mapper.sage.SalesOrderMapper.W_SALES_ORDER_SITE"/>
-        <include refid="com.da.sage.assistant.mapper.sage.SalesOrderMapper.W_SALES_ORDER_DATE"/>
-    ORDER BY
-        SORDERQ.SOHNUM_0 ASC OFFSET #{offset} ROWS FETCH NEXT #{limit} ROWS ONLY
+    SELECT DISTINCT SORDERQ.SOHNUM_0 AS
+       OrderNO FROM EXPLOIT.SORDERQ SORDERQ INNER JOIN EXPLOIT.SORDER SORDER ON SORDERQ.SOHNUM_0 =
+       SORDER.SOHNUM_0 WHERE UPPER( SORDERQ.SOHNUM_0) LIKE UPPER(#{OrderNO}) + '%' 
+       <include
+         refid="com.da.sage.assistant.mapper.sage.SalesOrderMapper.W_SALES_ORDER_SITE" />
+       <include refid="com.da.sage.assistant.mapper.sage.SalesOrderMapper.W_SALES_ORDER_DATE" /> ORDER
+       BY SORDERQ.SOHNUM_0 ASC OFFSET #{offset} ROWS FETCH NEXT #{limit} ROWS ONLY
   </select>
   <select id="PROJECT_FIND_BY_LIKE" resultType="java.util.Map">
-    WITH T0 AS (
-        SELECT
-            SORDERQ.YSOH_PJT_0 AS ProjectNO
-        FROM
-            EXPLOIT.SORDERQ SORDERQ
-        INNER JOIN EXPLOIT.SORDER SORDER ON SORDERQ.SOHNUM_0 = SORDER.SOHNUM_0
-        WHERE
-            UPPER( SORDERQ.YSOH_PJT_0) LIKE UPPER(#{ProjectNO}) + '%'
-            <include refid="com.da.sage.assistant.mapper.sage.SalesOrderMapper.W_SALES_ORDER_SITE"/>
-            <include refid="com.da.sage.assistant.mapper.sage.SalesOrderMapper.W_SALES_ORDER_DATE"/>
-        UNION ALL
-        SELECT
-            SORDERQ.YSOQ_PJTORI_0 AS ProjectNO
-        FROM
-            EXPLOIT.SORDERQ SORDERQ
-        INNER JOIN EXPLOIT.SORDER SORDER ON SORDERQ.SOHNUM_0 = SORDER.SOHNUM_0
-        WHERE
-            UPPER( SORDERQ.YSOQ_PJTORI_0) LIKE UPPER(#{ProjectNO}) + '%'
-            <include refid="com.da.sage.assistant.mapper.sage.SalesOrderMapper.W_SALES_ORDER_SITE"/>
-            <include refid="com.da.sage.assistant.mapper.sage.SalesOrderMapper.W_SALES_ORDER_DATE"/>
-    ) SELECT
-        ProjectNO
-    FROM
-        T0
-    ORDER BY
-        ProjectNO ASC OFFSET #{offset} ROWS FETCH NEXT #{limit} ROWS ONLY
+    WITH T0 AS ( SELECT
+       SORDERQ.YSOH_PJT_0 AS ProjectNO FROM EXPLOIT.SORDERQ SORDERQ INNER JOIN EXPLOIT.SORDER SORDER ON
+       SORDERQ.SOHNUM_0 = SORDER.SOHNUM_0 WHERE UPPER( SORDERQ.YSOH_PJT_0) LIKE UPPER(#{ProjectNO}) +
+       '%' 
+       <include refid="com.da.sage.assistant.mapper.sage.SalesOrderMapper.W_SALES_ORDER_SITE" />
+       <include refid="com.da.sage.assistant.mapper.sage.SalesOrderMapper.W_SALES_ORDER_DATE" /> UNION
+       ALL SELECT SORDERQ.YSOQ_PJTORI_0 AS ProjectNO FROM EXPLOIT.SORDERQ SORDERQ INNER JOIN
+       EXPLOIT.SORDER SORDER ON SORDERQ.SOHNUM_0 = SORDER.SOHNUM_0 WHERE UPPER( SORDERQ.YSOQ_PJTORI_0)
+       LIKE UPPER(#{ProjectNO}) + '%' 
+       <include
+         refid="com.da.sage.assistant.mapper.sage.SalesOrderMapper.W_SALES_ORDER_SITE" />
+       <include refid="com.da.sage.assistant.mapper.sage.SalesOrderMapper.W_SALES_ORDER_DATE" /> )
+       SELECT ProjectNO FROM T0 ORDER BY ProjectNO ASC OFFSET #{offset} ROWS FETCH NEXT #{limit} ROWS
+       ONLY
   </select>
   <select id="NC_FIND_BY_LIKE" resultType="java.util.Map">
-    SELECT
-        SERREQUEST.SRENUM_0 AS NCNO
-    FROM
-        EXPLOIT.SERREQUEST SERREQUEST
-    WHERE
-        UPPER( SERREQUEST.SRENUM_0) LIKE UPPER(#{NCNO}) + '%'
-        AND SERREQUEST.YSRE_CATEG_0 IN ( 'REN', 'RFN', 'RCL')
-    ORDER BY
-        SERREQUEST.SRENUM_0 ASC OFFSET #{offset} ROWS FETCH NEXT #{limit} ROWS ONLY
+    SELECT SERREQUEST.SRENUM_0 AS NCNO FROM
+       EXPLOIT.SERREQUEST SERREQUEST WHERE UPPER( SERREQUEST.SRENUM_0) LIKE UPPER(#{NCNO}) + '%' AND
+       SERREQUEST.YSRE_CATEG_0 IN ( 'REN', 'RFN', 'RCL') ORDER BY SERREQUEST.SRENUM_0 ASC OFFSET
+       #{offset} ROWS FETCH NEXT #{limit} ROWS ONLY
   </select>
 </mapper>

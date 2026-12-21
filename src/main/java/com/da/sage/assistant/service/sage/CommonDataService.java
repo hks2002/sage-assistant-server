@@ -2,7 +2,7 @@
  * @Author                : Robert Huang<56649783@qq.com>                                                              *
  * @CreatedDate           : 2026-12-14 10:31:43                                                                        *
  * @LastEditors           : Robert Huang<56649783@qq.com>                                                              *
- * @LastEditDate          : 2026-12-14 10:31:43                                                                        *
+ * @LastEditDate          : 2026-12-21 15:16:04                                                                        *
  * @CopyRight             : Dedienne Aerospace China ZhuHai                                                            *
  **********************************************************************************************************************/
 package com.da.sage.assistant.service.sage;
@@ -133,7 +133,7 @@ public static final Map<String,String> SQL_MAP = Map.ofEntries(
             JsonObject row = data.getJsonObject(i);
             String code = row.getString(k + "Code");
             String name = row.getString(k + "Name", "");
-            if (code != null && !code.isEmpty()) {
+            if (code != null && !code.isEmpty() && !code.trim().isBlank()) {
               cache.put(k + keySeparator + code + keySeparator + "ENG", CompletableFuture.completedFuture(name));
             }
           }
@@ -170,7 +170,11 @@ public static final Map<String,String> SQL_MAP = Map.ofEntries(
       for (int i = 0; i < data.size(); i++) {
         JsonObject record = data.getJsonObject(i);
         for (String k : keys) {
-          names.add(getCacheName(k + keySeparator + record.getString(k + "Code") + keySeparator + language));
+          if (record.getString(k + "Code").trim().isBlank()) {
+            names.add(Future.succeededFuture(""));
+          } else {
+            names.add(getCacheName(k + keySeparator + record.getString(k + "Code") + keySeparator + language));
+          }
         }
       }
 
