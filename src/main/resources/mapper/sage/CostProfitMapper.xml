@@ -61,7 +61,8 @@
         ORDER BY
           SORDERP.SALFCY_0 DESC,
           SORDER.ORDDAT_0 DESC,
-          SORDERP.SOHNUM_0 DESC
+          SORDERP.SOHNUM_0 DESC,
+          SORDERP.SOPLIN_0 ASC
       ) AS ItemNO,
       SORDERQ.YSOH_PJT_0 AS ProjectNO,
       IIF (
@@ -156,12 +157,12 @@
           (
             OrderSite nvarchar (5) '$.OrderSite',
             OrderNO nvarchar (25) '$.OrderNO',
-            OrderLine nvarchar (5) '$.OrderLine',
+            OrderLine int '$.OrderLine',
             ProjectNO nvarchar (25) '$.ProjectNO',
             OriProjectNO nvarchar (25) '$.OriProjectNO',
-            ProjectQty decimal(18, 6) '$.ProjectQty',
+            ProjectQty numeric(18, 6) '$.ProjectQty',
             OrderStatus nvarchar (10) '$.OrderStatus',
-            ProvideQty decimal(18, 6) '$.ProvideQty'
+            ProvideQty numeric(18, 6) '$.ProvideQty'
           )
       ),
       T01 AS (
