@@ -182,7 +182,25 @@
           EXPLOIT.ITMMASTER ITMMASTER
           LEFT JOIN EXPLOIT.ECCSTA ECCSTA ON ITMMASTER.ITMREF_0 = ECCSTA.ITMREF_0
         WHERE
-          ITMMASTER.ITMREF_0 LIKE #{PN} + '%'
+          1 = 1 
+          <choose>
+            <when test=' MatchMode == "EQUAL" '>
+              AND ITMMASTER.ITMREF_0 #{PN}
+            </when> 
+            <when test=' MatchMode == "PLIKE" '>
+              -- xxoxxoxoxo
+              AND ITMMASTER.ITMREF_0 LIKE #{PN} +'%'
+            </when> 
+            <when test=' MatchMode == "SLIKE" '>
+              AND ITMMASTER.ITMREF_0 LIKE '%' + #{PN}
+            </when> 
+            <when test=' MatchMode == "CLIKE" '>
+              AND ITMMASTER.ITMREF_0 LIKE '%' + #{PN} +'%'
+            </when> 
+            <otherwise>
+              AND ITMMASTER.ITMREF_0 = #{PN}
+            </otherwise>
+          </choose>
           OR (
             ECCSTA.ITMREF_0 + '_' + ECCSTA.ECCVALMAJ_0 = #{PN}
           )
