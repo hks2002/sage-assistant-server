@@ -42,6 +42,15 @@
       </otherwise>
     </choose>
   </sql>
+  <sql id="W_FISCAL_ACCOUNT_NO">
+    -- Entry no
+    <choose>
+      <when test=' AccountNO == "ALL" or AccountNO == null or AccountNO == "" '></when> 
+      <otherwise>
+        AND GACCENTRYD.ACC_0 = #{AccountNO}
+      </otherwise>
+    </choose>
+  </sql>
   <sql id="W_FISCAL_ENTRY_FISCAL_YEAR">
     -- Entry fiscal year
     <choose>
@@ -60,12 +69,12 @@
       </otherwise>
     </choose>
   </sql>
-  <sql id="W_FISCAL_ENTRY_USER">
+  <sql id="W_FISCAL_ENTRY_ACCOUNTANT">
     -- Entry period
     <choose>
-      <when test=' EntryUser == "ALL" or EntryUser == null or EntryUser == "" '></when> 
+      <when test=' Accountant == "ALL" or Accountant == null or Accountant == "" '></when> 
       <otherwise>
-        AND GACCENTRYD.CREUSR_0 = #{EntryUser}
+        AND GACCENTRYD.CREUSR_0 = #{Accountant}
       </otherwise>
     </choose>
   </sql>
@@ -76,15 +85,23 @@
     <include refid="W_FISCAL_ENTRY_NO"/> 
     <include refid="W_FISCAL_ENTRY_FISCAL_YEAR"/> 
     <include refid="W_FISCAL_ENTRY_PERIOD"/> 
-    <include refid="W_FISCAL_ENTRY_USER"/>
+    <include refid="W_FISCAL_ENTRY_ACCOUNTANT"/>
   </sql>
   <select id="ACCOUNT_ENTRY" resultType="java.util.Map">
     SELECT
+      ROW_NUMBER() OVER (
+        ORDER BY
+          GACCENTRYD.FCYLIN_0 DESC,
+          GACCENTRYD.ACC_0 ASC,
+          GACCENTRYD.ACCDAT_0 ASC,
+          GACCENTRYD.NUM_0 ASC,
+          GACCENTRYD.LIN_0 ASC
+      ) AS ItemNO,
       GACCENTRYD.FCYLIN_0 AS Site,
-      GACCENTRYD.NUM_0 AS EnteryNO,
+      GACCENTRYD.NUM_0 AS EntryNO,
       GACCENTRYD.LIN_0 AS Line,
       GACCENTRYD.ACCDAT_0 AS EntryDate,
-      GACCENTRYD.TYP_0 AS EnteryType,
+      GACCENTRYD.TYP_0 AS EntryType,
       GACCENTRYD.FIY_0 AS FiscalYear,
       GACCENTRYD.PER_0 AS Period,
       GACCENTRYD.SAC_0 AS Control,
@@ -99,8 +116,7 @@
       GACCENTRYD.YDES_0 AS Descripion2,
       GACCENTRYD.REFINTLIN_0 AS InternalReference,
       GACCENTRYD.MTC_0 AS Match,
-      GACCENTRYD.IIF (MTCDAT_0 = '1753-01-01', NULL, MTCDAT_0) AS MatchDate,
-      GACCENTRYD.FLGMTC_0 AS MatchFlag,
+      IIF (MTCDAT_0 = '1753-01-01', NULL, MTCDAT_0) AS MatchDate,
       GACCENTRYD.CREUSR_0 AS AccountantCode
     FROM
       EXPLOIT.GACCENTRYD GACCENTRYD
@@ -108,10 +124,7 @@
       1 = 1 
       <include refid="W_FISCAL_ENTRY"/>
     ORDER BY
-      GACCENTRYD.FCYLIN_0 DESC,
-      GACCENTRYD.ACCDAT_0 ASC,
-      GACCENTRYD.NUM_0 ASC,
-      GACCENTRYD.LIN_0 ASC
+      ItemNO ASC
     OFFSET
       #{offset} ROWS
       FETCH NEXT
