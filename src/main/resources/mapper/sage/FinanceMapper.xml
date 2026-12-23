@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.da.sage.assistant.mapper.sage.FinanceMapper">
+  <!-- Open L2 Cache under Namespace: 1 Hour -->
+  <cache flushInterval="3600000" size="1000" />
+  <sql id="W_FISCAL_ENTRY_SITE">
+    -- Entry Site
+    <choose>
+      <when test=' Site == "ALL" or Site == null or Site == "" '></when> 
+      <when test=' Site == "CHINA" '>
+        AND GACCENTRYD.FCYLIN_0 IN ('ZHU', 'HKG', 'YSH', 'GZH')
+      </when> 
+      <otherwise>
+        AND GACCENTRYD.FCYLIN_0 = #{Site}
+      </otherwise>
+    </choose>
+  </sql>
+  <sql id="W_FISCAL_ENTRY_TYPE">
+    -- Entry type
+    <choose>
+      <when test=' EntryType == "ALL" or EntryType == null or EntryType == "" '></when> 
+      <otherwise>
+        AND GACCENTRYD.FCYLIN_0 = #{EntryType}
+      </otherwise>
+    </choose>
+  </sql>
+  <sql id="W_FISCAL_ENTRY_DATE">
+    -- Entry Date
+    <if test="DateFrom != null and DateFrom != ''">
+      AND   GACCENTRYD.ACCDAT_0 >= CONVERT(DATE, #{DateFrom}, 23)
+    </if> 
+    <if test="DateTo != null and DateTo != ''">
+      AND CONVERT(DATE, #{DateTo}, 23) >   GACCENTRYD.ACCDAT_0
+    </if>
+  </sql>
+  <sql id="W_FISCAL_ENTRY_NO">
+    -- Entry no
+    <choose>
+      <when test=' EntryNO == "ALL" or EntryNO == null or EntryNO == "" '></when> 
+      <otherwise>
+        AND GACCENTRYD.NUM_0 = #{EntryNO}
+      </otherwise>
+    </choose>
+  </sql>
+  <sql id="W_FISCAL_ENTRY_FISCAL_YEAR">
+    -- Entry fiscal year
+    <choose>
+      <when test=' EntryFiscalYear == "ALL" or EntryFiscalYear == null or EntryFiscalYear == "" '></when> 
+      <otherwise>
+        AND GACCENTRYD.FIY_0 = #{EntryFiscalYear}
+      </otherwise>
+    </choose>
+  </sql>
+  <sql id="W_FISCAL_ENTRY_PERIOD">
+    -- Entry period
+    <choose>
+      <when test=' EntryPeriod == "ALL" or EntryPeriod == null or EntryPeriod == "" '></when> 
+      <otherwise>
+        AND GACCENTRYD.PER_0 = #{EntryPeriod}
+      </otherwise>
+    </choose>
+  </sql>
+  <sql id="W_FISCAL_ENTRY_USER">
+    -- Entry period
+    <choose>
+      <when test=' EntryUser == "ALL" or EntryUser == null or EntryUser == "" '></when> 
+      <otherwise>
+        AND GACCENTRYD.CREUSR_0 = #{EntryUser}
+      </otherwise>
+    </choose>
+  </sql>
+  <sql id="W_FISCAL_ENTRY">
+    <include refid="W_FISCAL_ENTRY_SITE"/> 
+    <include refid="W_FISCAL_ENTRY_TYPE"/> 
+    <include refid="W_FISCAL_ENTRY_DATE"/> 
+    <include refid="W_FISCAL_ENTRY_NO"/> 
+    <include refid="W_FISCAL_ENTRY_FISCAL_YEAR"/> 
+    <include refid="W_FISCAL_ENTRY_PERIOD"/> 
+    <include refid="W_FISCAL_ENTRY_USER"/>
+  </sql>
+  <select id="ACCOUNT_ENTRY" resultType="java.util.Map">
+    SELECT
+      GACCENTRYD.FCYLIN_0 AS Site,
+      GACCENTRYD.NUM_0 AS EnteryNO,
+      GACCENTRYD.LIN_0 AS Line,
+      GACCENTRYD.ACCDAT_0 AS EntryDate,
+      GACCENTRYD.TYP_0 AS EnteryType,
+      GACCENTRYD.FIY_0 AS FiscalYear,
+      GACCENTRYD.PER_0 AS Period,
+      GACCENTRYD.SAC_0 AS Control,
+      GACCENTRYD.ACC_0 AS AccountNO,
+      GACCENTRYD.BPR_0 AS BusinessPartner,
+      GACCENTRYD.SNS_0 AS Sign,
+      GACCENTRYD.CUR_0 AS EntryCurrency,
+      GACCENTRYD.AMTCUR_0 AS EntryAmount,
+      GACCENTRYD.CURLED_0 AS LedgerCurrency,
+      GACCENTRYD.AMTLED_0 AS LedgerAmount,
+      GACCENTRYD.DES_0 AS Description,
+      GACCENTRYD.YDES_0 AS Descripion2,
+      GACCENTRYD.REFINTLIN_0 AS InternalReference,
+      GACCENTRYD.MTC_0 AS Match,
+      GACCENTRYD.IIF (MTCDAT_0 = '1753-01-01', NULL, MTCDAT_0) AS MatchDate,
+      GACCENTRYD.FLGMTC_0 AS MatchFlag,
+      GACCENTRYD.CREUSR_0 AS AccountantCode
+    FROM
+      EXPLOIT.GACCENTRYD GACCENTRYD
+    WHERE
+      1 = 1 
+      <include refid="W_FISCAL_ENTRY"/>
+    ORDER BY
+      GACCENTRYD.FCYLIN_0 DESC,
+      GACCENTRYD.ACCDAT_0 ASC,
+      GACCENTRYD.NUM_0 ASC,
+      GACCENTRYD.LIN_0 ASC
+    OFFSET
+      #{offset} ROWS
+      FETCH NEXT
+      #{limit} ROWS ONLY
+  </select>
+  <select id="ACCOUNT_ENTRY_CNT" resultType="java.util.Map">
+    SELECT
+      COUNT(1) AS Total
+    FROM
+      EXPLOIT.GACCENTRYD GACCENTRYD
+    WHERE
+      1 = 1 
+      <include refid="W_FISCAL_ENTRY"/>
+  </select>
+</mapper>
