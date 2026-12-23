@@ -2,7 +2,7 @@
  * @Author                : Robert Huang<56649783@qq.com>                                                              *
  * @CreatedDate           : 2026-12-14 10:31:43                                                                        *
  * @LastEditors           : Robert Huang<56649783@qq.com>                                                              *
- * @LastEditDate          : 2026-12-23 12:53:01                                                                        *
+ * @LastEditDate          : 2026-12-24 01:33:09                                                                        *
  * @CopyRight             : Dedienne Aerospace China ZhuHai                                                            *
  **********************************************************************************************************************/
 package com.da.sage.assistant.service.sage;
@@ -12,12 +12,15 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import com.da.sage.assistant.db.DB;
 import com.github.benmanes.caffeine.cache.AsyncLoadingCache;
 import com.github.benmanes.caffeine.cache.Caffeine;
 
 import io.vertx.core.Future;
+import io.vertx.core.Promise;
 import io.vertx.core.json.JsonArray;
 import io.vertx.core.json.JsonObject;
 import lombok.extern.log4j.Log4j2;
@@ -60,7 +63,6 @@ public static final Map<String,String> SQL_MAP = Map.ofEntries(
   private static volatile boolean initializing = false;
 
   private static AsyncLoadingCache<String, String> cache = Caffeine.newBuilder()
-      .maximumSize(300_000)
       .refreshAfterWrite(Duration.ofDays(1)) // let it could update
       .buildAsync((k, exec) -> {
         return getName(k).toCompletionStage()
@@ -77,7 +79,8 @@ public static final Map<String,String> SQL_MAP = Map.ofEntries(
     String v = kv[1];
     String language = kv[2];
 
-    return getName(SQL_MAP.get(k), k + "Name", JsonObject.of(k, v, "Language", language, "offset", 0, "limit", "1"));
+    return getName(SQL_MAP.get(k), k + "Name",
+        JsonObject.of(k, v, "Language", language, "offset", 0, "limit", "99999"));
   }
 
   public static Future<String> getName(String sqlId, String returnName, JsonObject params) {
@@ -95,41 +98,117 @@ public static final Map<String,String> SQL_MAP = Map.ofEntries(
     return Future.fromCompletionStage(cache.get(key));
   }
 
-  private static final int LOAD_BATCH_SIZE = 5;
+  private static int loadConcurrency() {
+    return Math.max(1, DB.getPoolMaxSize("sage"));
+  }
 
   public static Future<Void> initCommonData() {
     initializing = true;
-    int totalBatches = (CODE_KEYS.length + LOAD_BATCH_SIZE - 1) / LOAD_BATCH_SIZE;
-    log.info("Start preloading common data: {} types, {} batches (size {})", CODE_KEYS.length, totalBatches,
-        LOAD_BATCH_SIZE);
+    int concurrency = loadConcurrency();
+    log.info("Start preloading common data: {} items, max concurrency {}", CODE_KEYS.length, concurrency);
 
-    return loadBatch(0)
+    Promise<Void> promise = Promise.promise();
+    Preloader preloader = new Preloader(promise, concurrency);
+
+    // 定时检查连接池，一旦有空闲连接就补发下一个查询
+    long timerId = DB.vertx == null ? -1L : DB.vertx.setPeriodic(200, id -> preloader.pump());
+    preloader.pump();
+
+    return promise.future()
         .onComplete(r -> {
+          if (timerId != -1L && DB.vertx != null) {
+            DB.vertx.cancelTimer(timerId);
+          }
           initializing = false;
           log.info("Common data preload completed");
         })
         .mapEmpty();
   }
 
-  private static Future<Void> loadBatch(int index) {
-    if (index >= CODE_KEYS.length) {
-      return Future.succeededFuture();
+  /**
+   * 流式预热：连接池里没有空闲连接时不下发查询，避免请求在连接池等待队列中排队。
+   */
+  private static final class Preloader {
+    private final Promise<Void> promise;
+    private final int maxConcurrency;
+    private final AtomicInteger nextIndex = new AtomicInteger(0);
+    private final AtomicInteger inFlight = new AtomicInteger(0);
+    private final AtomicBoolean pumping = new AtomicBoolean(false);
+
+    Preloader(Promise<Void> promise, int maxConcurrency) {
+      this.promise = promise;
+      this.maxConcurrency = maxConcurrency;
     }
 
-    int end = Math.min(index + LOAD_BATCH_SIZE, CODE_KEYS.length);
-    List<Future<Void>> batch = new ArrayList<>(end - index);
-    for (int i = index; i < end; i++) {
-      batch.add(loadCommonData(CODE_KEYS[i]));
+    /**
+     * 是否有可用连接：已建立连接数大于在途查询数，说明有空闲连接；
+     * 连接池未建满时，允许额外一个请求触发建连（不会在池里排队）。
+     */
+    private boolean hasIdleConnection() {
+      int active = DB.getActiveQueryCount("sage");
+      if (active >= maxConcurrency) {
+        return false;
+      }
+      int poolSize = DB.getPoolSize("sage");
+      if (poolSize == 0) {
+        return active == 0;
+      }
+      if (poolSize < maxConcurrency) {
+        return active <= poolSize;
+      }
+      return active < poolSize;
     }
 
-    return Future.all(batch).compose(v -> loadBatch(end));
+    void pump() {
+      if (nextIndex.get() >= CODE_KEYS.length && inFlight.get() == 0) {
+        promise.tryComplete();
+        return;
+      }
+      if (!pumping.compareAndSet(false, true)) {
+        return;
+      }
+      try {
+        while (nextIndex.get() < CODE_KEYS.length
+            && inFlight.get() < maxConcurrency
+            && hasIdleConnection()) {
+          dispatch();
+        }
+      } catch (Exception e) {
+        log.error("Preload pump failed", e);
+      } finally {
+        pumping.set(false);
+      }
+    }
+
+    private void dispatch() {
+      int index = nextIndex.getAndIncrement();
+      if (index >= CODE_KEYS.length) {
+        return;
+      }
+      String k = CODE_KEYS[index];
+      inFlight.incrementAndGet();
+      Future<Void> future;
+      try {
+        future = loadCommonData(k, index + 1, CODE_KEYS.length);
+      } catch (Exception e) {
+        // 单个类型失败不能中断整个预热
+        log.error("Failed to preload {}", k, e);
+        inFlight.decrementAndGet();
+        return;
+      }
+      future.onComplete(r -> {
+        inFlight.decrementAndGet();
+        pump();
+      });
+    }
   }
 
-  private static Future<Void> loadCommonData(String k) {
-    String sqlId = SQL_MAP.get(k);
+  private static Future<Void> loadCommonData(String k, int index, int total) {
+    log.info("Preloading {} ({}/{})", k, index, total);
 
+    String sqlId = SQL_MAP.get(k);
     return DB.selectBySqlId("sage", namespace + "." + sqlId,
-        JsonObject.of("Language", "ENG", "offset", 0, "limit", 10000))
+        JsonObject.of("Language", "ENG", "offset", 0, "limit", 99999))
         .compose(data -> {
           for (int i = 0; i < data.size(); i++) {
             JsonObject row = data.getJsonObject(i);
@@ -139,7 +218,7 @@ public static final Map<String,String> SQL_MAP = Map.ofEntries(
               cache.put(k + keySeparator + code + keySeparator + "ENG", CompletableFuture.completedFuture(name));
             }
           }
-          log.info("Preloaded {} {} entries", data.size(), k);
+          log.info("Preloaded {} {} ({}/{})", data.size(), k, index, total);
           return Future.<Void>succeededFuture();
         })
         .recover(err -> {

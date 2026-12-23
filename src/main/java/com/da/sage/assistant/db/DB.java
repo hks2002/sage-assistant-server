@@ -2,7 +2,7 @@
  * @Author                : Robert Huang<56649783@qq.com>                                                              *
  * @CreatedDate           : 2026-12-14 09:57:36                                                                        *
  * @LastEditors           : Robert Huang<56649783@qq.com>                                                              *
- * @LastEditDate          : 2026-12-20 21:48:52                                                                        *
+ * @LastEditDate          : 2026-12-23 18:09:40                                                                        *
  * @CopyRight             : Dedienne Aerospace China ZhuHai                                                            *
  **********************************************************************************************************************/
 package com.da.sage.assistant.db;
@@ -11,6 +11,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import org.apache.ibatis.mapping.MappedStatement;
 
@@ -42,7 +44,10 @@ import lombok.extern.log4j.Log4j2;
 public class DB {
   public static final Map<String, Pool> pools = new HashMap<>();
   public static final Map<String, DB_TYPE> dbTypes = new HashMap<>();
+  public static final Map<String, Integer> poolMaxSizes = new HashMap<>();
+  private static final Map<String, AtomicInteger> activeQueryCounters = new ConcurrentHashMap<>();
   public static JsonObject config = null;
+  public static Vertx vertx = null;
 
   public static void setupDB(Vertx vertx, JsonObject config) {
     // to skip if already initialized
@@ -50,6 +55,7 @@ public class DB {
       return;
     }
 
+    DB.vertx = vertx;
     DB.config = config;
     JsonArray dataSource = config.getJsonArray("dataSource");
 
@@ -90,8 +96,32 @@ public class DB {
       };
 
       pools.put(name, pool);
+      poolMaxSizes.put(name, poolOptions.getMaxSize());
       log.info("Data source {} ({}) ready, pool size: {}", name, typeStr, poolOptions.getMaxSize());
     }
+  }
+
+  public static int getPoolMaxSize(String name) {
+    return poolMaxSizes.getOrDefault(name, 16);
+  }
+
+  /**
+   * 当前已经建立（含空闲和占用）的连接数
+   */
+  public static int getPoolSize(String name) {
+    Pool pool = pools.get(name);
+    return pool == null ? 0 : pool.size();
+  }
+
+  private static AtomicInteger activeQueryCounter(String name) {
+    return activeQueryCounters.computeIfAbsent(name, k -> new AtomicInteger(0));
+  }
+
+  /**
+   * 当前正在执行的查询数（含预热和业务请求）
+   */
+  public static int getActiveQueryCount(String name) {
+    return activeQueryCounter(name).get();
   }
 
   public static JsonArray getDataSource() {
@@ -115,14 +145,17 @@ public class DB {
    */
   private static Future<RowSet<Row>> executeQuery(String db, String sql, Tuple tuple) {
     Pool pool = pools.get(db);
-    if (tuple == null || tuple.size() == 0) {
-      return pool.query(sql).execute();
-    }
-    return pool.preparedQuery(sql).execute(tuple);
+    activeQueryCounter(db).incrementAndGet();
+    Future<RowSet<Row>> future = (tuple == null || tuple.size() == 0)
+        ? pool.query(sql).execute()
+        : pool.preparedQuery(sql).execute(tuple);
+    return future.onComplete(ar -> activeQueryCounter(db).decrementAndGet());
   }
 
   private static Future<RowSet<Row>> executeBatch(String db, String sql, List<Tuple> tuples) {
-    return pools.get(db).preparedQuery(sql).executeBatch(tuples);
+    activeQueryCounter(db).incrementAndGet();
+    return pools.get(db).preparedQuery(sql).executeBatch(tuples)
+        .onComplete(ar -> activeQueryCounter(db).decrementAndGet());
   }
 
   private static Future<JsonArray> selectBySqlRaw(String db, String sqlId, SqlWithTuple sqlWithTuple) {
