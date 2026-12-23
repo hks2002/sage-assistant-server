@@ -2,7 +2,7 @@
  * @Author                : Robert Huang<56649783@qq.com>                                                              *
  * @CreatedDate           : 2026-12-14 09:55:43                                                                        *
  * @LastEditors           : Robert Huang<56649783@qq.com>                                                              *
- * @LastEditDate          : 2026-12-23 12:33:03                                                                        *
+ * @LastEditDate          : 2026-12-23 16:45:31                                                                        *
  * @CopyRight             : Dedienne Aerospace China ZhuHai                                                            *
  **********************************************************************************************************************/
 package com.da.sage.assistant.handler.sage;
@@ -25,11 +25,11 @@ public class CommonHandler extends DataQueryHandler {
   }
 
   public void accountantByLike(RoutingContext ctx) {
-    queryArray(ctx, "CommonMapper.T_ACCOUNTANT_FIND_BY_LIKE");
+    queryArray(ctx, "CommonMapper.ACCOUNTANT_FIND_BY_LIKE");
   }
 
   public void developerFindByLike(RoutingContext ctx) {
-    queryArray(ctx, "CommonMapper.T_DEVELOPER_FIND_BY_LIKE");
+    queryArray(ctx, "CommonMapper.DEVELOPER_FIND_BY_LIKE");
   }
 
   public void soFindByLike(RoutingContext ctx) {

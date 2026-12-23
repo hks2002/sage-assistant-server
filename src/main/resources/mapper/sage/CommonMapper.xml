@@ -103,8 +103,7 @@
           EXPLOIT.SDELIVERYD SDELIVERYD
         WHERE
           SDELIVERYD.CREUSR_0 = AUTILIS.USR_0 
-          <if
-                                                              test='LogisticsOperator != null and LogisticsOperator != ""'>
+          <if test='LogisticsOperator != null and LogisticsOperator != ""'>
             AND ( AUTILIS.USR_0 =
                #{LogisticsOperator} OR UPPER( AUTILIS.NOMUSR_0) LIKE '%' + UPPER(#{LogisticsOperator}) + '%' )
           </if>
@@ -125,8 +124,7 @@
       EXPLOIT.SALESREP SALESREP
     WHERE
       1 = 1 
-      <if
-                                                              test='Representative != null and Representative != ""'>
+      <if test='Representative != null and Representative != ""'>
         AND ( SALESREP.REPNUM_0 LIKE
            #{Representative} + '%' OR UPPER( SALESREP.REPNAM_0) LIKE '%' + UPPER(#{Representative}) + '%' )
       </if>
@@ -141,28 +139,27 @@
   <sql id="T_ACCOUNTANT">
     SELECT
       AUTILIS.USR_0 AS AccountantCode,
-      AUTILIS.NOMUSR_0 AS AcountantName
+      AUTILIS.NOMUSR_0 AS AccountantName
     FROM
       EXPLOIT.AUTILIS AUTILIS
     WHERE
       EXISTS (
-        SELECT
-          1
+        SELECT DISTINCT
+          GACCENTRY.CREUSR_0
         FROM
-          EXPLOIT.GACCENTRYD GACCENTRYD
+          EXPLOIT.GACCENTRY
         WHERE
-          GACCENTRYD.CREUSR_0 = AUTILIS.USR_0 
-          <if
-                                                              test='Accountant != null and Accountant != ""'>
+          GACCENTRY.CREUSR_0 = AUTILIS.USR_0 
+          <if test='Accountant != null and Accountant != ""'>
             AND ( AUTILIS.USR_0 =
                #{Accountant} OR UPPER( AUTILIS.NOMUSR_0) LIKE '%' + UPPER(#{Accountant}) + '%' )
           </if>
       )
   </sql>
-  <select id="T_ACCOUNTANT_FIND_BY_LIKE" resultType="java.util.Map">
+  <select id="ACCOUNTANT_FIND_BY_LIKE" resultType="java.util.Map">
     <include refid="T_ACCOUNTANT" />
     ORDER BY
-      AcountantName ASC
+      AccountantName ASC
     OFFSET #{offset}
       ROWS FETCH NEXT #{limit} ROWS ONLY
   </select>
@@ -173,56 +170,16 @@
     FROM
       EXPLOIT.AUTILIS AUTILIS
     WHERE
-      EXISTS (
-        SELECT
-          1
-        FROM
-          EXPLOIT.ATABLE ATABLE
-        WHERE
-          ATABLE.CREUSR_0 = AUTILIS.USR_0 
-          <if test='Developer != null and Developer != ""'>
-            AND ( AUTILIS.USR_0 =
-               #{Developer} OR UPPER( AUTILIS.NOMUSR_0) LIKE '%' + UPPER(#{Developer}) + '%' )
-          </if>
-        UNION
-        SELECT
-          1
-        FROM
-          EXPLOIT.ATABZON ATABZON
-        WHERE
-          ATABZON.CREUSR_0 = AUTILIS.USR_0 
-          <if test='Developer != null and Developer != ""'>
-            AND ( AUTILIS.USR_0 =
-               #{Developer} OR UPPER( AUTILIS.NOMUSR_0) LIKE '%' + UPPER(#{Developer}) + '%' )
-          </if>
-        UNION
-        SELECT
-          1
-        FROM
-          EXPLOIT.APLSTD APLSTD
-        WHERE
-          APLSTD.CREUSR_0 = AUTILIS.USR_0 
-          <if test='Developer != null and Developer != ""'>
-            AND ( AUTILIS.USR_0 =
-               #{Developer} OR UPPER( AUTILIS.NOMUSR_0) LIKE '%' + UPPER(#{Developer}) + '%' )
-          </if>
-        UNION
-        SELECT
-          1
-        FROM
-          EXPLOIT.ATABIND ATABIND
-        WHERE
-          ATABIND.CREUSR_0 = AUTILIS.USR_0 
-          <if test='Developer != null and Developer != ""'>
-            AND ( AUTILIS.USR_0 =
-               #{Developer} OR UPPER( AUTILIS.NOMUSR_0) LIKE '%' + UPPER(#{Developer}) + '%' )
-          </if>
-      )
+      1 = 1 
+      <if test='Developer != null and Developer != ""'>
+        AND ( AUTILIS.USR_0 =
+           #{Developer} OR UPPER( AUTILIS.NOMUSR_0) LIKE '%' + UPPER(#{Developer}) + '%' )
+      </if>
   </sql>
-  <select id="T_DEVELOPER_FIND_BY_LIKE" resultType="java.util.Map">
+  <select id="DEVELOPER_FIND_BY_LIKE" resultType="java.util.Map">
     <include refid="T_DEVELOPER" />
     ORDER BY
-      DevloperName ASC
+      DeveloperName ASC
     OFFSET #{offset}
       ROWS FETCH NEXT #{limit} ROWS ONLY
   </select>
