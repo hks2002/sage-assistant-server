@@ -2,7 +2,7 @@
  * @Author                : Robert Huang<56649783@qq.com>                                                              *
  * @CreatedDate           : 2026-12-14 11:00:50                                                                        *
  * @LastEditors           : Robert Huang<56649783@qq.com>                                                              *
- * @LastEditDate          : 2026-12-20 04:47:36                                                                        *
+ * @LastEditDate          : 2026-12-23 12:23:12                                                                        *
  * @CopyRight             : Dedienne Aerospace China ZhuHai                                                            *
  **********************************************************************************************************************/
 package com.da.sage.assistant.handler.sage;
@@ -32,36 +32,18 @@ public class DataQueryBatchHandler {
   private DataQueryService dqs = new DataQueryService();
   private CostProfitService cps = new CostProfitService();
 
-  /**
-   * Batch query sales orders of part numbers.
-   *
-   * @param ctx Vert.x routing context (query string → params; writes JSON
-   *            response)
-   */
   public void salesOrderBatch(RoutingContext ctx) {
     JsonObject params = REQUEST.getQueryJson(ctx);
     params.put("CurrencyDate", "OrderDate");
     RESPONSE.responseString(ctx, dqs.query(params, "SalesOrderMapper.SALES_ORDER_OF_PN").map(DataUtils::batchValue));
   }
 
-  /**
-   * Batch query sales quotes of part numbers.
-   *
-   * @param ctx Vert.x routing context (query string → params; writes JSON
-   *            response)
-   */
   public void salesQuoteBatch(RoutingContext ctx) {
     JsonObject params = REQUEST.getQueryJson(ctx);
     params.put("CurrencyDate", "QuoteDate");
     RESPONSE.responseString(ctx, dqs.query(params, "SalesQuoteMapper.SALES_QUOTE_OF_PN").map(DataUtils::batchValue));
   }
 
-  /**
-   * Batch query purchase orders of part numbers.
-   *
-   * @param ctx Vert.x routing context (query string → params; writes JSON
-   *            response)
-   */
   public void purchaseOrderBatch(RoutingContext ctx) {
     JsonObject params = REQUEST.getQueryJson(ctx);
     params.put("CurrencyDate", "PurchaseOrderDate");
@@ -69,36 +51,24 @@ public class DataQueryBatchHandler {
         dqs.query(params, "PurchaseOrderMapper.PURCHASE_ORDER_OF_PN").map(DataUtils::batchValue));
   }
 
-  /**
-   * Batch query sales order costs.
-   *
-   * @param ctx Vert.x routing context (query string → params; writes JSON
-   *            response)
-   */
+  public void accountEntryBatch(RoutingContext ctx) {
+    JsonObject params = REQUEST.getQueryJson(ctx);
+    RESPONSE.responseString(ctx,
+        dqs.query(params, "FinanceMapper.ACCOUNT_ENTRY").map(DataUtils::batchValue));
+  }
+
   public void salesOrderCostBatch(RoutingContext ctx) {
     JsonObject params = REQUEST.getQueryJson(ctx);
     RESPONSE.responseString(ctx,
         cps.queryCostProfit(params, "CostProfitMapper.SALES_ORDER_LINES_OF_PN").map(DataUtils::batchValue));
   }
 
-  /**
-   * Batch query project profits.
-   *
-   * @param ctx Vert.x routing context (query string → params; writes JSON
-   *            response)
-   */
   public void projectProfitBatch(RoutingContext ctx) {
     JsonObject params = REQUEST.getQueryJson(ctx);
     RESPONSE.responseString(ctx,
         cps.queryCostProfit(params, "CostProfitMapper.SALES_ORDER_LINES_OF_PROJECT").map(DataUtils::batchValue));
   }
 
-  /**
-   * Download a generated batch Excel file.
-   *
-   * @param ctx Vert.x routing context (query string → params; writes file
-   *            response)
-   */
   public void downloadBatchFile(RoutingContext ctx) {
     JsonObject params = REQUEST.getQueryJson(ctx);
     String fileName = params.getString("fileName");
