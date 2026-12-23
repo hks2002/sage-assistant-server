@@ -104,7 +104,7 @@
         WHERE
           SDELIVERYD.CREUSR_0 = AUTILIS.USR_0 
           <if
-              test='LogisticsOperator != null and LogisticsOperator != ""'>
+                                                              test='LogisticsOperator != null and LogisticsOperator != ""'>
             AND ( AUTILIS.USR_0 =
                #{LogisticsOperator} OR UPPER( AUTILIS.NOMUSR_0) LIKE '%' + UPPER(#{LogisticsOperator}) + '%' )
           </if>
@@ -126,7 +126,7 @@
     WHERE
       1 = 1 
       <if
-              test='Representative != null and Representative != ""'>
+                                                              test='Representative != null and Representative != ""'>
         AND ( SALESREP.REPNUM_0 LIKE
            #{Representative} + '%' OR UPPER( SALESREP.REPNAM_0) LIKE '%' + UPPER(#{Representative}) + '%' )
       </if>
@@ -137,6 +137,94 @@
       RepresentativeName ASC
     OFFSET #{offset} ROWS
       FETCH NEXT #{limit} ROWS ONLY
+  </select>
+  <sql id="T_ACCOUNTANT">
+    SELECT
+      AUTILIS.USR_0 AS AccountantCode,
+      AUTILIS.NOMUSR_0 AS AcountantName
+    FROM
+      EXPLOIT.AUTILIS AUTILIS
+    WHERE
+      EXISTS (
+        SELECT
+          1
+        FROM
+          EXPLOIT.GACCENTRYD GACCENTRYD
+        WHERE
+          GACCENTRYD.CREUSR_0 = AUTILIS.USR_0 
+          <if
+                                                              test='Accountant != null and Accountant != ""'>
+            AND ( AUTILIS.USR_0 =
+               #{Accountant} OR UPPER( AUTILIS.NOMUSR_0) LIKE '%' + UPPER(#{Accountant}) + '%' )
+          </if>
+      )
+  </sql>
+  <select id="T_ACCOUNTANT_FIND_BY_LIKE" resultType="java.util.Map">
+    <include refid="T_ACCOUNTANT" />
+    ORDER BY
+      AcountantName ASC
+    OFFSET #{offset}
+      ROWS FETCH NEXT #{limit} ROWS ONLY
+  </select>
+  <sql id="T_DEVELOPER">
+    SELECT
+      AUTILIS.USR_0 AS DeveloperCode,
+      AUTILIS.NOMUSR_0 AS DeveloperName
+    FROM
+      EXPLOIT.AUTILIS AUTILIS
+    WHERE
+      EXISTS (
+        SELECT
+          1
+        FROM
+          EXPLOIT.ATABLE ATABLE
+        WHERE
+          ATABLE.CREUSR_0 = AUTILIS.USR_0 
+          <if test='Developer != null and Developer != ""'>
+            AND ( AUTILIS.USR_0 =
+               #{Developer} OR UPPER( AUTILIS.NOMUSR_0) LIKE '%' + UPPER(#{Developer}) + '%' )
+          </if>
+        UNION
+        SELECT
+          1
+        FROM
+          EXPLOIT.ATABZON ATABZON
+        WHERE
+          ATABZON.CREUSR_0 = AUTILIS.USR_0 
+          <if test='Developer != null and Developer != ""'>
+            AND ( AUTILIS.USR_0 =
+               #{Developer} OR UPPER( AUTILIS.NOMUSR_0) LIKE '%' + UPPER(#{Developer}) + '%' )
+          </if>
+        UNION
+        SELECT
+          1
+        FROM
+          EXPLOIT.APLSTD APLSTD
+        WHERE
+          APLSTD.CREUSR_0 = AUTILIS.USR_0 
+          <if test='Developer != null and Developer != ""'>
+            AND ( AUTILIS.USR_0 =
+               #{Developer} OR UPPER( AUTILIS.NOMUSR_0) LIKE '%' + UPPER(#{Developer}) + '%' )
+          </if>
+        UNION
+        SELECT
+          1
+        FROM
+          EXPLOIT.ATABIND ATABIND
+        WHERE
+          ATABIND.CREUSR_0 = AUTILIS.USR_0 
+          <if test='Developer != null and Developer != ""'>
+            AND ( AUTILIS.USR_0 =
+               #{Developer} OR UPPER( AUTILIS.NOMUSR_0) LIKE '%' + UPPER(#{Developer}) + '%' )
+          </if>
+      )
+  </sql>
+  <select id="T_DEVELOPER_FIND_BY_LIKE" resultType="java.util.Map">
+    <include refid="T_DEVELOPER" />
+    ORDER BY
+      DevloperName ASC
+    OFFSET #{offset}
+      ROWS FETCH NEXT #{limit} ROWS ONLY
   </select>
   <select id="SO_FIND_BY_LIKE" resultType="java.util.Map">
     SELECT DISTINCT SORDERQ.SOHNUM_0 AS

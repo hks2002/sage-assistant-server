@@ -2,7 +2,7 @@
  * @Author                : Robert Huang<56649783@qq.com>                                                              *
  * @CreatedDate           : 2026-12-14 10:31:43                                                                        *
  * @LastEditors           : Robert Huang<56649783@qq.com>                                                              *
- * @LastEditDate          : 2026-12-21 15:16:04                                                                        *
+ * @LastEditDate          : 2026-12-23 12:53:01                                                                        *
  * @CopyRight             : Dedienne Aerospace China ZhuHai                                                            *
  **********************************************************************************************************************/
 package com.da.sage.assistant.service.sage;
@@ -44,6 +44,8 @@ public static final Map<String,String> SQL_MAP = Map.ofEntries(
     Map.entry("QC",                  "CommonMapper.QC_FIND_BY_LIKE"),
     Map.entry("LogisticsOperator",   "CommonMapper.LOGISTICS_OPERATOR_FIND_BY_LIKE"),
     Map.entry("Representative",      "CommonMapper.REPRESENTATIVE_FIND_BY_LIKE"),
+    Map.entry("Accountant",          "CommonMapper.ACCOUNTANT_FIND_BY_LIKE"),
+    Map.entry("Developer",           "CommonMapper.DEVELOPER_FIND_BY_LIKE"),
     Map.entry("PnProgram",           "PnMapper.PN_PROGRAM"),
     Map.entry("PnFamily",            "PnMapper.PN_FAMILY"),
     Map.entry("PnGroup1",            "PnMapper.PN_GROUP1"),
