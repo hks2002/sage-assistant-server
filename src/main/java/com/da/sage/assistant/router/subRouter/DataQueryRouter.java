@@ -2,7 +2,7 @@
  * @Author                : Robert Huang<56649783@qq.com>                                                              *
  * @CreatedDate           : 2026-12-14 09:55:50                                                                        *
  * @LastEditors           : Robert Huang<56649783@qq.com>                                                              *
- * @LastEditDate          : 2026-12-23 12:59:02                                                                        *
+ * @LastEditDate          : 2026-12-24 01:58:24                                                                        *
  * @CopyRight             : Dedienne Aerospace China ZhuHai                                                            *
  **********************************************************************************************************************/
 package com.da.sage.assistant.router.subRouter;
@@ -113,6 +113,8 @@ public class DataQueryRouter {
     router.get("/s/representative-by-like").handler(cm::representativeFindByLike);
     router.get("/s/buyer-by-like").handler(cm::buyerFindByLike);
     router.get("/s/logistics-operator-by-like").handler(cm::logisticsOperatorFindByLike);
+    router.get("/s/accountant-by-like").handler(cm::accountantByLike);
+    router.get("/s/developer-by-like").handler(cm::developerFindByLike);
 
     router.get("/s/purchase-order").handler(pu::purchaseOrder);
     router.get("/s/purchase-receive").handler(pu::purchaseReceive);
