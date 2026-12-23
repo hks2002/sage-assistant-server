@@ -1,5 +1,35 @@
 # Changelog
 
+## [5.1.0](https://github.com/hks2002/sage-assistant-server/compare/v5.0.0...v5.1.0) (2026-12-23)
+
+
+### Features
+
+* ✨ sql statement missing checking ([f0980e7](https://github.com/hks2002/sage-assistant-server/commit/f0980e7391545112a2aa11f950067b25b638aa7c))
+* ✨add accountant and developer in commonMapper ([72addb9](https://github.com/hks2002/sage-assistant-server/commit/72addb9d5504731dcd13cb2614035aa35de2cc3c))
+* ✨add Finance batch ([ec159fd](https://github.com/hks2002/sage-assistant-server/commit/ec159fdbc6b4a5be1300e841538e38051561241c))
+* ✨add Finance mapper and handler ([ea03ec5](https://github.com/hks2002/sage-assistant-server/commit/ea03ec53e4692dd493d47a502bb1e851067de836))
+* ✨add PN search mode ([75f6b51](https://github.com/hks2002/sage-assistant-server/commit/75f6b51d52cd3286cedf0b0f81c8b21da4464fcd))
+* ✨add router for finance and sage dev ([4dff768](https://github.com/hks2002/sage-assistant-server/commit/4dff76823cffc3f4a5967743c7020ec5a2c8b664))
+* ✨add row number and pagination for sage dev query ([a3b8803](https://github.com/hks2002/sage-assistant-server/commit/a3b880343bf4c27b1080e5b132a2f6c067e05002))
+* ✨add SageDev Mapper and Handler ([46799de](https://github.com/hks2002/sage-assistant-server/commit/46799defe2994abc3dcb473db40514e9f4e6ecaf))
+* ✨batch account entry ([2c392ef](https://github.com/hks2002/sage-assistant-server/commit/2c392efb2e73ccee394492f1c46813ef484ce1e7))
+* ✨support second batch tool sheet name ([2075f39](https://github.com/hks2002/sage-assistant-server/commit/2075f392d001a9b45861e2593110dc41f37da563))
+
+
+### Bug Fixes
+
+* 🐛 fix limit 100 record result ([85ccb15](https://github.com/hks2002/sage-assistant-server/commit/85ccb15e26b0106bbf862e9eefa4244472fa5c7a))
+* 🐛fix commonMapper error ([66e7685](https://github.com/hks2002/sage-assistant-server/commit/66e7685328ffa13a57e01ce496db1c01f4e26206))
+* 🐛fix empty common data code value ([c953b67](https://github.com/hks2002/sage-assistant-server/commit/c953b67a8ca3c0c1dccdb9e6ca41c1a8bd56f2d5))
+* 🐛fix FinanceMapper ([3935cfa](https://github.com/hks2002/sage-assistant-server/commit/3935cfa8047847e999e105ceff051f8febaee92f))
+* 🐛fix request url bug ([cab0187](https://github.com/hks2002/sage-assistant-server/commit/cab01874a85686f62adf0666780d5be72dea844e))
+
+
+### Performance Improvements
+
+* 🚀improve common data batch query ([31dbc8d](https://github.com/hks2002/sage-assistant-server/commit/31dbc8da9d14d3774ad45cefd763ddaaeec3d8f1))
+
 ## [5.0.0](https://github.com/hks2002/sage-assistant-server/compare/v4.1.0...v5.0.0) (2026-12-20)
 
 
