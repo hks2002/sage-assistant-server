@@ -187,7 +187,11 @@ public class MybatisHelper {
 
   public static MappedStatement getMappedStatementById(String statementId) {
     setupMybatis();
-    return mybatisConfig.getMappedStatement(statementId);
+    MappedStatement mappedStatement = mybatisConfig.getMappedStatement(statementId);
+    if (mappedStatement == null) {
+      throw new IllegalArgumentException("Mapped statement not found: " + statementId);
+    }
+    return mappedStatement;
   }
 
   public static SqlSource buildDynamicSqlSource(String sqlTemplate) {
