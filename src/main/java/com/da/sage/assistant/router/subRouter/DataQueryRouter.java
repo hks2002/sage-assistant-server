@@ -2,7 +2,7 @@
  * @Author                : Robert Huang<56649783@qq.com>                                                              *
  * @CreatedDate           : 2026-12-14 09:55:50                                                                        *
  * @LastEditors           : Robert Huang<56649783@qq.com>                                                              *
- * @LastEditDate          : 2026-12-20 04:23:34                                                                        *
+ * @LastEditDate          : 2026-12-23 12:59:02                                                                        *
  * @CopyRight             : Dedienne Aerospace China ZhuHai                                                            *
  **********************************************************************************************************************/
 package com.da.sage.assistant.router.subRouter;
@@ -12,9 +12,11 @@ import com.da.sage.assistant.handler.sage.BpHandler;
 import com.da.sage.assistant.handler.sage.CommonHandler;
 import com.da.sage.assistant.handler.sage.DataQueryBatchHandler;
 import com.da.sage.assistant.handler.sage.DeliveryHandler;
+import com.da.sage.assistant.handler.sage.FinanceHandler;
 import com.da.sage.assistant.handler.sage.PnHandler;
 import com.da.sage.assistant.handler.sage.PurchaseHandler;
 import com.da.sage.assistant.handler.sage.QcHandler;
+import com.da.sage.assistant.handler.sage.SageDevHandler;
 import com.da.sage.assistant.handler.sage.SalesHandler;
 import com.da.sage.assistant.handler.sage.StockHandler;
 
@@ -36,6 +38,8 @@ public class DataQueryRouter {
     BpHandler bp = new BpHandler();
     QcHandler qc = new QcHandler();
     StockHandler st = new StockHandler();
+    FinanceHandler fin = new FinanceHandler();
+    SageDevHandler sd = new SageDevHandler();
     DataQueryBatchHandler dqsb = new DataQueryBatchHandler();
 
     router.post("/t").handler(dqu::test);
@@ -47,7 +51,17 @@ public class DataQueryRouter {
     router.get("/b/sales-quote").handler(dqsb::salesQuoteBatch);
     router.get("/b/project-profit").handler(dqsb::projectProfitBatch);
     router.get("/b/purchase-order").handler(dqsb::purchaseOrderBatch);
+    router.get("/b/account-entry").handler(dqsb::accountEntryBatch);
     router.get("/b/download-file").handler(dqsb::downloadBatchFile);
+
+    router.get("/s/sage-tables").handler(sd::tables);
+    router.get("/s/sage-tables-cnt").handler(sd::tablesCnt);
+    router.get("/s/sage-table-fields").handler(sd::tableFields);
+    router.get("/s/sage-table-fields-cnt").handler(sd::tableFieldsCnt);
+    router.get("/s/sage-table-indexes").handler(sd::tableIndexes);
+    router.get("/s/sage-table-indexes-cnt").handler(sd::tableIndexesCnt);
+    router.get("/s/sage-menus").handler(sd::menus);
+    router.get("/s/sage-menus-cnt").handler(sd::menusCnt);
 
     router.get("/s/all-sites").handler(cm::allSites);
     router.get("/s/so-by-like").handler(cm::soFindByLike);
@@ -136,6 +150,9 @@ public class DataQueryRouter {
     router.get("/s/nc-line-count-sum").handler(qc::ncLineCountSum);
     router.get("/s/nc-line-count-top-n").handler(qc::ncLineCountTopN);
     router.get("/s/nc-yield-by-target").handler(qc::ncYieldByTarget);
+
+    router.get("/s/finance-account-entry").handler(fin::accountEntry);
+    router.get("/s/finance-account-entry-cnt").handler(fin::accountEntryCnt);
 
     return router;
   }
