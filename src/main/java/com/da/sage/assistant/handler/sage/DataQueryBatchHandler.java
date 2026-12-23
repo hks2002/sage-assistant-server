@@ -2,7 +2,7 @@
  * @Author                : Robert Huang<56649783@qq.com>                                                              *
  * @CreatedDate           : 2026-12-14 11:00:50                                                                        *
  * @LastEditors           : Robert Huang<56649783@qq.com>                                                              *
- * @LastEditDate          : 2026-12-23 12:23:12                                                                        *
+ * @LastEditDate          : 2026-12-24 00:06:50                                                                        *
  * @CopyRight             : Dedienne Aerospace China ZhuHai                                                            *
  **********************************************************************************************************************/
 package com.da.sage.assistant.handler.sage;
@@ -98,9 +98,11 @@ public class DataQueryBatchHandler {
       // 找名为 "Data" 的 Sheet
       Sheet sheet = wb.getSheet("Data");
       // B1 单元格 = row index 0, cell index 1
-      Row row = sheet.getRow(0);
-      Cell cell = row.getCell(1);
-      cell.setCellValue(baseUrl);
+      if (sheet != null) {
+        Row row = sheet.getRow(0);
+        Cell cell = row.getCell(1);
+        cell.setCellValue(baseUrl);
+      }
 
       // 写到内存再发送，不写回磁盘避免文件锁
       try (ByteArrayOutputStream baos = new ByteArrayOutputStream()) {
