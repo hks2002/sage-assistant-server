@@ -188,7 +188,6 @@
               AND ITMMASTER.ITMREF_0 #{PN}
             </when> 
             <when test=' MatchMode == "PLIKE" '>
-              -- xxoxxoxoxo
               AND ITMMASTER.ITMREF_0 LIKE #{PN} +'%'
             </when> 
             <when test=' MatchMode == "SLIKE" '>
