@@ -1,0 +1,218 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.da.sage.assistant.mapper.sage.SageDevMapper">
+  <!-- 
+  表	     用途 
+  ATABLE	表字典：记录表代码、表缩写等
+  ATABZON	字段字典：记录每张表有哪些字段、字段类型、长度、标题编号等
+  ATEXTE	字典文本：按语言保存字段标题等文字
+  ATABIND	索引字典
+  ATEXTRA	可翻译文本；不是表字段定义的主表
+  -->
+  <!-- Open L2 Cache under Namespace: 1 Hour -->
+  <cache flushInterval="3600000" size="1000"/>
+  <sql id="W_TABLES">
+    <choose>
+      <when test='TableName == "ALL" or TableName == null or TableName == ""'></when> 
+      <otherwise>
+        AND ATABLE.CODFIC_0 = #{TableName}
+      </otherwise>
+    </choose> 
+    <choose>
+      <when test='TableTitle == "ALL" or TableTitle == null or TableTitle == ""'></when> 
+      <otherwise>
+        AND UPPER(ATEXTE.TEXTE_0) LIKE '%' + UPPER(#{TableTitle}) + '%'
+      </otherwise>
+    </choose>
+  </sql>
+  <sql id="W_TABLE_FIELDS">
+    <choose>
+      <when test='TableName == "ALL" or TableName == null or TableName == ""'></when> 
+      <otherwise>
+        AND ATABZON.CODFIC_0 = #{TableName}
+      </otherwise>
+    </choose> 
+    <choose>
+      <when test='FieldTitle == "ALL" or FieldTitle == null or FieldTitle == ""'></when> 
+      <otherwise>
+        AND UPPER(ATEXTE.TEXTE_0) Like '%' + #{FieldTitle} + '%'
+      </otherwise>
+    </choose>
+  </sql>
+  <sql id="W_MENUS">
+    <choose>
+      <when test='TableName == "ALL" or TableName == null or TableName == ""'></when> 
+      <otherwise>
+        AND ATABZON.CODFIC_0 = #{TableName}
+      </otherwise>
+    </choose> 
+    <choose>
+      <when test='FieldName == "ALL" or FieldName == null or FieldName == ""'></when> 
+      <otherwise>
+        AND ATABZON.CODZONE_0 = #{FieldName}
+      </otherwise>
+    </choose>
+  </sql>
+  <sql id="W_INDEXES">
+    <choose>
+      <when test='TableName == "ALL" or TableName == null or TableName == ""'></when> 
+      <otherwise>
+        AND ATABIND.CODFIC_0 = #{TableName}
+      </otherwise>
+    </choose>
+  </sql>
+  <select id="TABLES" resultType="java.util.Map">
+    SELECT
+      ATABLE.CODFIC_0 AS TableName,
+      ATABLE.ABRFIC_0 AS TableAbbr,
+      ATEXTE.TEXTE_0 AS TableTitle,
+      ModuleMenu.LANMES_0 AS ModuleName,
+      ATABLE.CODACT_0 AS ActivityCode,
+      TableTypeMenu.LANMES_0 AS TableTypeName,
+      ATABLE.CREDAT_0 AS CreateDate,
+      ATABLE.CREUSR_0 AS DevloperCode
+    FROM
+      EXPLOIT.ATABLE ATABLE
+      LEFT JOIN EXPLOIT.ATEXTE ATEXTE ON ATEXTE.NUMERO_0 = ATABLE.INTITFIC_0
+      AND ATEXTE.LAN_0 = 'ENG'
+      -- Local Menu 14
+      LEFT JOIN EXPLOIT.APLSTD ModuleMenu ON ModuleMenu.LANCHP_0 = 14
+      AND ModuleMenu.LANNUM_0 = ATABLE.MODULE_0
+      AND ModuleMenu.LAN_0 = 'ENG'
+      --Local Menu 39
+      LEFT JOIN EXPLOIT.APLSTD TableTypeMenu ON TableTypeMenu.LANCHP_0 = 39
+      AND TableTypeMenu.LANNUM_0 = ATABLE.TYPFIC_0
+      AND TableTypeMenu.LAN_0 = 'ENG'
+    WHERE
+      1 = 1 
+      <include refid="W_TABLES"/>
+    ORDER BY
+      ATABLE.CODFIC_0 ASC
+  </select>
+  <select id="TABLES_CNT" resultType="java.util.Map">
+    SELECT
+      Count(1) AS Total
+    FROM
+      EXPLOIT.ATABLE ATABLE
+      LEFT JOIN EXPLOIT.ATEXTE ATEXTE ON ATEXTE.NUMERO_0 = ATABLE.INTITFIC_0
+      AND ATEXTE.LAN_0 = 'ENG'
+      -- Local Menu 14
+      LEFT JOIN EXPLOIT.APLSTD ModuleMenu ON ModuleMenu.LANCHP_0 = 14
+      AND ModuleMenu.LANNUM_0 = ATABLE.MODULE_0
+      AND ModuleMenu.LAN_0 = 'ENG'
+      --Local Menu 39
+      LEFT JOIN EXPLOIT.APLSTD TableTypeMenu ON TableTypeMenu.LANCHP_0 = 39
+      AND TableTypeMenu.LANNUM_0 = ATABLE.TYPFIC_0
+      AND TableTypeMenu.LAN_0 = 'ENG'
+    WHERE
+      1 = 1 
+      <include refid="W_TABLES"/>
+  </select>
+  <select id="TABLE_FIELDS" resultType="java.util.Map">
+    SELECT
+      ATABZON.CODFIC_0 AS TableName,
+      ATABZON.NUMLIG_0 AS Line,
+      ATABZON.CODZONE_0 AS FieldName,
+      ATEXTE.TEXTE_0 AS FieldTitle,
+      ATABZON.CODTYP_0 AS DataType,
+      ATABZON.LONG_0 AS FieldLength,
+      ATABZON.DIME_0 AS Dimension,
+      ATABZON.NOLIB_0 AS LocalMenu,
+      ATABZON.LIEN_0 AS LinkedTable,
+      ATABZON.CREDAT_0 AS CreateDate,
+      ATABZON.CREUSR_0 AS DevloperCode
+    FROM
+      EXPLOIT.ATABZON ATABZON
+      LEFT JOIN EXPLOIT.ATEXTE ATEXTE ON ATEXTE.NUMERO_0 = ATABZON.NOCOURT_0
+      AND ATEXTE.LAN_0 = 'ENG'
+    WHERE
+      1 = 1 
+      <include refid="W_TABLE_FIELDS"/>
+    ORDER BY
+      ATABZON.CODFIC_0 ASC,
+      ATABZON.NUMLIG_0 ASC
+  </select>
+  <select id="TABLE_FIELDS_CNT" resultType="java.util.Map">
+    SELECT
+      Count(1) AS Total
+    FROM
+      EXPLOIT.ATABZON ATABZON
+      LEFT JOIN EXPLOIT.ATEXTE ATEXTE ON ATEXTE.NUMERO_0 = ATABZON.NOCOURT_0
+      AND ATEXTE.LAN_0 = 'ENG'
+    WHERE
+      1 = 1 
+      <include refid="W_TABLE_FIELDS"/>
+  </select>
+  <select id="MENUS" resultType="java.util.Map">
+    SELECT
+      ATABZON.CODFIC_0 AS TableName,
+      ATABZON.CODZONE_0 AS FieldName,
+      ATABZON.DIME_0 AS Dimension,
+      ATABZON.NOLIB_0 AS LocalMenu,
+      APLSTD.LANNUM_0 AS OptionValue,
+      APLSTD.LANMES_0 AS OptionText,
+      APLSTD.CREDAT_0 AS CreateDate,
+      APLSTD.CREUSR_0 AS DevloperCode
+    FROM
+      EXPLOIT.ATABZON ATABZON
+      LEFT JOIN EXPLOIT.APLSTD APLSTD ON APLSTD.LANCHP_0 = ATABZON.NOLIB_0
+      AND APLSTD.LAN_0 = 'ENG'
+    WHERE
+      1 = 1 
+      <include refid="W_MENUS"/>
+    ORDER BY
+      ATABZON.CODFIC_0 ASC,
+      ATABZON.NUMLIG_0 ASC,
+      APLSTD.LANNUM_0 ASC
+  </select>
+  <select id="MENUS_CNT" resultType="java.util.Map">
+    SELECT
+      Count(1) AS Total
+    FROM
+      EXPLOIT.ATABZON ATABZON
+      LEFT JOIN EXPLOIT.APLSTD APLSTD ON APLSTD.LANCHP_0 = ATABZON.NOLIB_0
+      AND APLSTD.LAN_0 = 'ENG'
+    WHERE
+      1 = 1 
+      <include refid="W_MENUS"/>
+  </select>
+  <select id="INDEXES" resultType="java.util.Map">
+    SELECT
+      ATABIND.CODFIC_0 AS TableName,
+      ATABIND.NUMLIG_0 AS Line,
+      ATABIND.CODIND_0 AS IndexName,
+      ATABIND.DESCRIPT_0 AS IndexFields,
+      ATABIND.CREDAT_0 AS CreateDate,
+      ATABIND.CREUSR_0 AS DevloperCode
+    FROM
+      EXPLOIT.ATABIND ATABIND
+      LEFT JOIN EXPLOIT.APLSTD DuplicateMenu ON DuplicateMenu.LANCHP_0 = 1
+      AND DuplicateMenu.LANNUM_0 = ATABIND.HOMONYM_0
+      AND DuplicateMenu.LAN_0 = 'ENG'
+      LEFT JOIN EXPLOIT.APLSTD ClusteredMenu ON ClusteredMenu.LANCHP_0 = 1
+      AND ClusteredMenu.LANNUM_0 = ATABIND.ORDIND_0
+      AND ClusteredMenu.LAN_0 = 'ENG'
+    WHERE
+      1 = 1 
+      <include refid="W_INDEXES"/>
+    ORDER BY
+      ATABIND.CODFIC_0 ASC,
+      ATABIND.NUMLIG_0 ASC,
+      ATABIND.CODIND_0 ASC
+  </select>
+  <select id="INDEXES_CNT" resultType="java.util.Map">
+    SELECT
+      Count(1) AS Total
+    FROM
+      EXPLOIT.ATABIND ATABIND
+      LEFT JOIN EXPLOIT.APLSTD DuplicateMenu ON DuplicateMenu.LANCHP_0 = 1
+      AND DuplicateMenu.LANNUM_0 = ATABIND.HOMONYM_0
+      AND DuplicateMenu.LAN_0 = 'ENG'
+      LEFT JOIN EXPLOIT.APLSTD ClusteredMenu ON ClusteredMenu.LANCHP_0 = 1
+      AND ClusteredMenu.LANNUM_0 = ATABIND.ORDIND_0
+      AND ClusteredMenu.LAN_0 = 'ENG'
+    WHERE
+      1 = 1 
+      <include refid="W_INDEXES"/>
+  </select>
+</mapper>
