@@ -31,6 +31,7 @@
       </choose>
   </sql>
   <select id="NC_CATEGORY" resultType="java.util.Map">
+    SET LANGUAGE us_english;
     <include refid="T_NC_CATEGORY" />
     ORDER BY
       NCCatCode ASC
@@ -64,6 +65,7 @@
       </choose>
   </sql>
   <select id="NC_TYPE" resultType="java.util.Map">
+    SET LANGUAGE us_english;
     <include refid="T_NC_TYPE" />
     ORDER BY
       NCTypeCode ASC
@@ -215,6 +217,7 @@
     </foreach>
   </sql>
   <select id="NC_LINE_DETAILS" resultType="java.util.Map">
+    SET LANGUAGE us_english;
     WITH
       T0 AS (
       <include refid="T_NC_LINE_DETAILS" />)
@@ -237,6 +240,7 @@
       #{limit} ROWS ONLY
   </select>
   <select id="NC_LINE_DETAILS_CNT" resultType="java.util.Map">
+    SET LANGUAGE us_english;
     WITH
       T0 AS (
       <include refid="T_NC_LINE_DETAILS" />)
@@ -264,6 +268,7 @@
       T00
   </sql>
   <select id="NC_LINE_COUNT_BY_TARGET" resultType="java.util.Map">
+    SET LANGUAGE us_english;
     WITH
       T00 AS (
       <include refid="T_NC_LINE_DETAILS"/>) 

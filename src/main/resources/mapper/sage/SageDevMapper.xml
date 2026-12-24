@@ -62,6 +62,7 @@
     </choose>
   </sql>
   <select id="TABLES" resultType="java.util.Map">
+    SET LANGUAGE us_english;
     SELECT
       ROW_NUMBER() OVER (
         ORDER BY
@@ -98,6 +99,7 @@
       #{limit} ROWS ONLY
   </select>
   <select id="TABLES_CNT" resultType="java.util.Map">
+    SET LANGUAGE us_english;
     SELECT
       Count(1) AS Total
     FROM
@@ -117,6 +119,7 @@
       <include refid="W_TABLES"/>
   </select>
   <select id="TABLE_FIELDS" resultType="java.util.Map">
+    SET LANGUAGE us_english;
     SELECT
       ROW_NUMBER() OVER (
         ORDER BY
@@ -150,6 +153,7 @@
       #{limit} ROWS ONLY
   </select>
   <select id="TABLE_FIELDS_CNT" resultType="java.util.Map">
+    SET LANGUAGE us_english;
     SELECT
       Count(1) AS Total
     FROM
@@ -161,6 +165,7 @@
       <include refid="W_TABLE_FIELDS"/>
   </select>
   <select id="MENUS" resultType="java.util.Map">
+    SET LANGUAGE us_english;
     SELECT
       ROW_NUMBER() OVER (
         ORDER BY
@@ -194,6 +199,7 @@
       #{limit} ROWS ONLY
   </select>
   <select id="MENUS_CNT" resultType="java.util.Map">
+    SET LANGUAGE us_english;
     SELECT
       Count(1) AS Total
     FROM
@@ -206,6 +212,7 @@
       <include refid="W_MENUS"/>
   </select>
   <select id="INDEXES" resultType="java.util.Map">
+    SET LANGUAGE us_english;
     SELECT
       ROW_NUMBER() OVER (
         ORDER BY
@@ -240,6 +247,7 @@
       #{limit} ROWS ONLY
   </select>
   <select id="INDEXES_CNT" resultType="java.util.Map">
+    SET LANGUAGE us_english;
     SELECT
       Count(1) AS Total
     FROM

@@ -22,6 +22,7 @@
     </if>
   </sql>
   <select id="STOCK_INFO" resultType="java.util.Map">
+    SET LANGUAGE us_english;
     WITH
       TPN AS (
       <include refid="com.da.sage.assistant.mapper.sage.PnMapper.T_PN" />),
@@ -88,6 +89,7 @@
       Type DESC
   </select>
   <select id="STOCK_HISTORY" resultType="java.util.Map">
+    SET LANGUAGE us_english;
     SELECT DISTINCT
       ROW_NUMBER() OVER (
         ORDER BY
@@ -143,6 +145,7 @@
       #{limit} ROWS ONLY
   </select>
   <select id="STOCK_HISTORY_CNT" resultType="java.util.Map">
+    SET LANGUAGE us_english;
     SELECT DISTINCT
       COUNT(1) AS Total
     FROM
@@ -164,6 +167,7 @@
       AND STOJOU.VCRTYPREG_0 != 17
   </select>
   <select id="STOCK_SUMMARY" resultType="java.util.Map">
+    SET LANGUAGE us_english;
     SELECT DISTINCT
       STOCK.LOC_0 AS Location,
       STOCK.ITMREF_0 AS PN,

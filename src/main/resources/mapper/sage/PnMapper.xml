@@ -32,6 +32,7 @@
       </choose>
   </sql>
   <select id="PN_PROGRAM" resultType="java.util.Map">
+    SET LANGUAGE us_english;
     <include refid="T_PN_PROGRAM" />
     ORDER BY
       PnProgramName ASC
@@ -65,6 +66,7 @@
       </choose>
   </sql>
   <select id="PN_FAMILY" resultType="java.util.Map">
+    SET LANGUAGE us_english;
     <include refid="T_PN_FAMILY" />
     ORDER BY
       PnFamilyName ASC
@@ -98,6 +100,7 @@
       </choose>
   </sql>
   <select id="PN_GROUP1" resultType="java.util.Map">
+    SET LANGUAGE us_english;
     <include refid="T_PN_GROUP1" />
     ORDER BY
       PnGroup1Name ASC
@@ -131,6 +134,7 @@
       </choose>
   </sql>
   <select id="PN_GROUP2" resultType="java.util.Map">
+    SET LANGUAGE us_english;
     <include refid="T_PN_GROUP2" />
     ORDER BY
       PnGroup2Name ASC
@@ -165,6 +169,7 @@
       </choose>
   </sql>
   <select id="PN_GROUP3" resultType="java.util.Map">
+    SET LANGUAGE us_english;
     <include refid="T_PN_GROUP3" />
     ORDER BY
       PnGroup3Name ASC
@@ -262,6 +267,7 @@
       </if>
   </sql>
   <select id="PN_FIND_BY_LIKE" resultType="java.util.Map">
+    SET LANGUAGE us_english;
     WITH
       T_PN AS (
       <include refid="T_PN" />)
@@ -295,6 +301,7 @@
       #{limit} ROWS ONLY
   </select>
   <select id="PN_OPTION_PN" resultType="java.util.Map">
+    SET LANGUAGE us_english;
     -- Suppliers PN
     SELECT
       BPARTNER.BPRNUM_0 AS BPCode,
@@ -440,6 +447,7 @@
       </if>
   </select>
   <select id="PN_ALL_IN_ROOT" resultType="map">
+    SET LANGUAGE us_english;
     WITH
       T_PN AS (
       <include refid="T_PN" />),
@@ -497,6 +505,7 @@
       T0
   </select>
   <select id="PN_INDUSTRIALIZATION" resultType="java.util.Map">
+    SET LANGUAGE us_english;
     SELECT
       CAST(YITMINDUS.YCHKDWG_0 AS SMALLINT) AS checkDrawing,
       APLSTD.LANMES_0 typo,
@@ -538,6 +547,7 @@
       ITMREF_0 = #{PN}
   </select>
   <select id="CHECK_PN" resultType="java.util.Map">
+    SET LANGUAGE us_english;
     SELECT
       TOP 1 ITMMASTER.ITMREF_0
     FROM
@@ -546,6 +556,7 @@
       ITMMASTER.ITMREF_0 = #{PN}
   </select>
   <select id="CHECK_PN_VERSION" resultType="java.util.Map">
+    SET LANGUAGE us_english;
     SELECT
       ECCSTA.ECCVALMAJ_0 AS Version
     FROM
@@ -556,6 +567,7 @@
       AND ECCSTA.ECCSTA_0 = 2
   </select>
   <select id="OBSOLETE_PN" resultType="java.util.Map">
+    SET LANGUAGE us_english;
     SELECT
       IIF (
         ITMMASTER.ECCFLG_0 = 2,
@@ -608,6 +620,7 @@
       AND SORDERQ.SALFCY_0 = #{Site}
   </select>
   <select id="PN_OPTION_PN_SHORT" resultType="java.util.Map">
+    SET LANGUAGE us_english;
     SELECT
       STRING_AGG (T_PN.PN, ';') AS OptionPN
     FROM

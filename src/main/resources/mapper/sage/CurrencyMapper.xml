@@ -3,6 +3,7 @@
 <mapper namespace="com.da.sage.assistant.mapper.sage.CurrencyMapper">
   <cache flushInterval="3600000" size="10000"/>
   <select id="CURRENCY_RATE_HISTORY" resultType="java.util.Map">
+    SET LANGUAGE us_english;
     SELECT
       CUR_0 AS Sour,
       CURDEN_0 AS Dest,
@@ -19,6 +20,7 @@
       </if>
   </select>
   <select id="CURRENCY_RATE_HISTORY_AVG_NORMAL" resultType="java.util.Map">
+    SET LANGUAGE us_english;
     WITH rankedData AS (
         SELECT
             CUR_0                                                               AS Sour,
@@ -47,6 +49,7 @@
         Dest ;
   </select>
   <select id="CURRENCY_RATE_HISTORY_ONE_DAY" resultType="java.util.Map">
+    SET LANGUAGE us_english;
     WITH T0 AS (
         SELECT
             CUR_0                                                                                       AS Sour,

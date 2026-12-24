@@ -3,6 +3,7 @@
 <mapper namespace="com.da.sage.assistant.mapper.sage.CommonMapper">
   <cache flushInterval="3600000" size="100" />
   <select id="ALL_SITES" resultType="java.util.Map">
+    SET LANGUAGE us_english;
     SELECT
       TOP 100 FCY_0 AS Site
     FROM
@@ -32,6 +33,7 @@
       </if>
   </sql>
   <select id="USERS" resultType="java.util.Map">
+    SET LANGUAGE us_english;
     <include refid="T_USER" />
     ORDER BY
       UserName ASC
@@ -57,6 +59,7 @@
       )
   </sql>
   <select id="BUYER_FIND_BY_LIKE" resultType="java.util.Map">
+    SET LANGUAGE us_english;
     <include refid="T_BUYER" />
     ORDER BY
       BuyerName ASC
@@ -84,6 +87,7 @@
       )
   </sql>
   <select id="QC_FIND_BY_LIKE" resultType="java.util.Map">
+    SET LANGUAGE us_english;
     <include refid="T_QC" />
     ORDER BY
       QCName ASC
@@ -110,6 +114,7 @@
       )
   </sql>
   <select id="LOGISTICS_OPERATOR_FIND_BY_LIKE" resultType="java.util.Map">
+    SET LANGUAGE us_english;
     <include refid="T_LOGISTICS_OPERATOR" />
     ORDER BY
       LogisticsOperatorName ASC
@@ -130,6 +135,7 @@
       </if>
   </sql>
   <select id="REPRESENTATIVE_FIND_BY_LIKE" resultType="java.util.Map">
+    SET LANGUAGE us_english;
     <include refid="T_SALES_REPRESENTATIVE" />
     ORDER BY
       RepresentativeName ASC
@@ -157,6 +163,7 @@
       )
   </sql>
   <select id="ACCOUNTANT_FIND_BY_LIKE" resultType="java.util.Map">
+    SET LANGUAGE us_english;
     <include refid="T_ACCOUNTANT" />
     ORDER BY
       AccountantName ASC
@@ -177,6 +184,7 @@
       </if>
   </sql>
   <select id="DEVELOPER_FIND_BY_LIKE" resultType="java.util.Map">
+    SET LANGUAGE us_english;
     <include refid="T_DEVELOPER" />
     ORDER BY
       DeveloperName ASC
@@ -184,6 +192,7 @@
       ROWS FETCH NEXT #{limit} ROWS ONLY
   </select>
   <select id="SO_FIND_BY_LIKE" resultType="java.util.Map">
+    SET LANGUAGE us_english;
     SELECT DISTINCT SORDERQ.SOHNUM_0 AS
        OrderNO FROM EXPLOIT.SORDERQ SORDERQ INNER JOIN EXPLOIT.SORDER SORDER ON SORDERQ.SOHNUM_0 =
        SORDER.SOHNUM_0 WHERE UPPER( SORDERQ.SOHNUM_0) LIKE UPPER(#{OrderNO}) + '%' 
@@ -193,6 +202,7 @@
        BY SORDERQ.SOHNUM_0 ASC OFFSET #{offset} ROWS FETCH NEXT #{limit} ROWS ONLY
   </select>
   <select id="PROJECT_FIND_BY_LIKE" resultType="java.util.Map">
+    SET LANGUAGE us_english;
     WITH T0 AS ( SELECT
        SORDERQ.YSOH_PJT_0 AS ProjectNO FROM EXPLOIT.SORDERQ SORDERQ INNER JOIN EXPLOIT.SORDER SORDER ON
        SORDERQ.SOHNUM_0 = SORDER.SOHNUM_0 WHERE UPPER( SORDERQ.YSOH_PJT_0) LIKE UPPER(#{ProjectNO}) +
@@ -209,6 +219,7 @@
        ONLY
   </select>
   <select id="NC_FIND_BY_LIKE" resultType="java.util.Map">
+    SET LANGUAGE us_english;
     SELECT SERREQUEST.SRENUM_0 AS NCNO FROM
        EXPLOIT.SERREQUEST SERREQUEST WHERE UPPER( SERREQUEST.SRENUM_0) LIKE UPPER(#{NCNO}) + '%' AND
        SERREQUEST.YSRE_CATEG_0 IN ( 'REN', 'RFN', 'RCL') ORDER BY SERREQUEST.SRENUM_0 ASC OFFSET

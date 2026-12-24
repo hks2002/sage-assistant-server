@@ -30,6 +30,7 @@
             </choose>
         </sql>
     <select id="BP_CUSTOMER_CATEGORY" resultType="java.util.Map">
+      SET LANGUAGE us_english;
         <include refid="T_BP_CUSTOMER_CATEGORY"/>
         ORDER BY
             CustomerCategoryCode ASC
@@ -63,6 +64,7 @@
             </choose>
         </sql>
     <select id="BP_CUSTOMER_TYPE" resultType="java.util.Map">
+      SET LANGUAGE us_english;
         <include refid="T_BP_CUSTOMER_TYPE"/>
         ORDER BY
             CustomerTypeCode ASC
@@ -96,6 +98,7 @@
             </choose>
         </sql>
     <select id="BP_CUSTOMER_GEO_REGION" resultType="java.util.Map">
+      SET LANGUAGE us_english;
         <include refid="T_BP_CUSTOMER_GEO_REGION"/>
         ORDER BY
             CustomerGeoRegionName ASC
@@ -116,6 +119,7 @@
             </if>
         </sql>
     <select id="BP_CUSTOMER_FIND_BY_LIKE" resultType="java.util.Map">
+      SET LANGUAGE us_english;
         <include refid="T_BP_CUSTOMER_FIND_BY_LIKE"/>
         ORDER BY
             CustomerCode ASC OFFSET #{offset} ROWS FETCH NEXT #{limit} ROWS ONLY
@@ -133,11 +137,13 @@
             </if>
         </sql>
     <select id="BP_CUSTOMER_SHORT_NAME" resultType="java.util.Map">
+      SET LANGUAGE us_english;
         <include refid="T_BP_CUSTOMER_SHORT_NAME"/>
         ORDER BY
             CustomerCode ASC OFFSET #{offset} ROWS FETCH NEXT #{limit} ROWS ONLY
     </select>
     <select id="BP_CUSTOMER_INFO" resultType="java.util.Map">
+      SET LANGUAGE us_english;
         SELECT
             BPARTNER.BPRNUM_0                                                      AS CustomerCode,
             BPARTNER.BPRNAM_0 + IIF(BPARTNER.BPRNAM_1 = '', '', BPARTNER.BPRNAM_1) AS CustomerName,

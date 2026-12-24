@@ -30,6 +30,7 @@
       </choose>
   </sql>
   <select id="BP_COUNTRY" resultType="java.util.Map">
+    SET LANGUAGE us_english;
     <include refid="T_BP_COUNTRY"/>
     ORDER BY
       CountryCode ASC
@@ -52,6 +53,7 @@
       </choose>
   </sql>
   <select id="BP_US_STATE" resultType="java.util.Map">
+    SET LANGUAGE us_english;
     <include refid="T_BP_US_STATE"/>
     ORDER BY
       UsStateCode ASC
@@ -76,6 +78,7 @@
       </if>
   </sql>
   <select id="BP_CITY" resultType="java.util.Map">
+    SET LANGUAGE us_english;
     <include refid="T_BP_CITY"/>
     ORDER BY
       CityCode ASC

@@ -88,6 +88,7 @@
     <include refid="W_FISCAL_ENTRY_ACCOUNTANT"/>
   </sql>
   <select id="ACCOUNT_ENTRY" resultType="java.util.Map">
+    SET LANGUAGE us_english;
     SELECT
       ROW_NUMBER() OVER (
         ORDER BY
@@ -131,6 +132,7 @@
       #{limit} ROWS ONLY
   </select>
   <select id="ACCOUNT_ENTRY_CNT" resultType="java.util.Map">
+    SET LANGUAGE us_english;
     SELECT
       COUNT(1) AS Total
     FROM
