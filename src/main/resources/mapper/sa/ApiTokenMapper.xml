@@ -1,0 +1,209 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.da.sage.assistant.mapper.sa.ApiTokenMapper">
+  <!--
+    No L2 Cache under this Namespace on purpose: a token can be revoked or
+    expire at any moment, every request must see the current database state
+  -->
+  <sql id="apiToken_Query_WHERE">
+    <choose>
+      <when test="id != null and id != ''">
+        id = #{id}
+      </when> 
+      <when test="login_name != null and login_name != ''">
+        login_name = #{login_name}
+      </when> 
+      <when test="q != null and q != ''">
+        (token_name LIKE #{q}
+        OR login_name LIKE #{q}
+        OR token_hash LIKE #{q})
+      </when> 
+      <otherwise>
+        1 = 1
+      </otherwise>
+    </choose> 
+    <if test="revoked != null and revoked != ''">
+      AND revoked = #{revoked}
+    </if> 
+    <if test="valid != null and valid != '' and valid != 'false'">
+      AND revoked = 0
+      AND expires_at > NOW()
+    </if>
+  </sql>
+  <sql id="apiToken_Query_ORDER_BY">
+    <if test="sortBy != null and sortBy != ''">
+      ORDER BY
+        <choose>
+          <when test="sortBy == 'token_name'">
+            token_name
+          </when> 
+          <when test="sortBy == 'login_name'">
+            login_name
+          </when> 
+          <when test="sortBy == 'expires_at'">
+            expires_at
+          </when> 
+          <when test="sortBy == 'last_used_at'">
+            last_used_at
+          </when> 
+          <when test="sortBy == 'create_at'">
+            create_at
+          </when> 
+          <when test="sortBy == 'update_at'">
+            update_at
+          </when> 
+          <otherwise>
+            id
+          </otherwise>
+        </choose> 
+        <if test="descending != null and descending != ''">
+          DESC
+        </if>
+    </if>
+  </sql>
+  <select id="apiToken_Query" resultType="java.util.Map">
+    SELECT
+      ROW_NUMBER() OVER () AS row_num,
+      id,
+      token_hash,
+      token_name,
+      login_name,
+      permissions,
+      expires_at,
+      TIMESTAMPDIFF(SECOND, NOW(), expires_at) AS expires_in,
+      revoked,
+      last_used_at,
+      create_at,
+      create_by,
+      update_at,
+      update_by
+    FROM
+      api_token
+    WHERE
+      <include refid="apiToken_Query_WHERE"/>
+      <include refid="apiToken_Query_ORDER_BY"/>
+    LIMIT
+      #{limit}
+    OFFSET
+      #{offset}
+  </select>
+  <select id="apiToken_QueryCnt" resultType="java.util.Map">
+    SELECT
+      count(1) AS total
+    FROM
+      api_token
+    WHERE
+      <include refid="apiToken_Query_WHERE"/>
+  </select>
+  <!-- Used on every request carrying an api token: exact digest match, no cache -->
+  <select id="apiToken_Verify" resultType="java.util.Map">
+    SELECT
+      id,
+      token_name,
+      login_name,
+      permissions,
+      expires_at,
+      TIMESTAMPDIFF(SECOND, NOW(), expires_at) AS expires_in,
+      last_used_at,
+      create_at
+    FROM
+      api_token
+    WHERE
+      token_hash = #{token_hash}
+      AND revoked = 0
+      AND expires_at > NOW()
+  </select>
+  <insert id="apiToken_Insert">
+    INSERT INTO
+      api_token 
+      <trim prefix="(" suffix=")" suffixOverrides=",">
+        token_hash,
+        token_name,
+        login_name,
+        expires_at,
+        revoked,
+        <if test="permissions != null">
+          permissions,
+        </if> 
+        <if test="create_at != null">
+          create_at,
+        </if> 
+        <if test="create_by != null">
+          create_by,
+        </if>
+      </trim>
+    VALUES
+      <trim prefix="(" suffix=")" suffixOverrides=",">
+        #{token_hash},
+        #{token_name},
+        #{login_name},
+        #{expires_at},
+        0,
+        <if test="permissions != null">
+          #{permissions},
+        </if> 
+        <if test="create_at != null">
+          #{create_at},
+        </if> 
+        <if test="create_by != null">
+          #{create_by},
+        </if>
+      </trim>
+  </insert>
+  <update id="apiToken_Update">
+    UPDATE api_token 
+    <set>
+      <if test="token_name != null">
+        token_name = #{token_name},
+      </if> 
+      <if test="permissions != null">
+        permissions = #{permissions},
+      </if> 
+      <if test="expires_at != null">
+        expires_at = #{expires_at},
+      </if> 
+      <if test="revoked != null">
+        revoked = #{revoked},
+      </if> 
+      <if test="last_used_at != null">
+        last_used_at = #{last_used_at},
+      </if> 
+      <if test="update_at != null">
+        update_at = #{update_at},
+      </if> 
+      <if test="update_by != null">
+        update_by = #{update_by},
+      </if>
+    </set>
+    WHERE
+      <choose>
+        <when test="id != null and id != ''">
+          id = #{id}
+        </when> 
+        <otherwise>
+          1 = 2
+        </otherwise>
+      </choose>
+  </update>
+  <delete id="apiToken_Delete">
+    DELETE FROM api_token
+    WHERE
+      <choose>
+        <when test="id != null and id != ''">
+          id = #{id}
+        </when> 
+        <when test="token_hash != null and token_hash != ''">
+          token_hash = #{token_hash}
+        </when> 
+        <otherwise>
+          1 = 2
+        </otherwise>
+      </choose>
+  </delete>
+  <!-- Periodic cleanup: drop tokens which are already expired -->
+  <delete id="apiToken_Purge">
+    DELETE FROM api_token
+    WHERE
+      NOW() > expires_at
+  </delete>
+</mapper>

@@ -9,6 +9,9 @@ package com.da.sage.assistant.serviceStatic;
 
 import java.nio.charset.StandardCharsets;
 
+import com.da.sage.assistant.utils.Token;
+
+import io.vertx.core.http.HttpHeaders;
 import io.vertx.core.http.HttpServerRequest;
 import io.vertx.core.json.JsonObject;
 import io.vertx.ext.auth.authentication.UsernamePasswordCredentials;
@@ -44,18 +47,38 @@ public class REQUEST {
     return request.connection().remoteAddress(true).hostAddress();
   }
 
+  /**
+   * Read {@code Basic} credentials from the {@code Authorization} header. The
+   * scheme is checked first, so a {@code Bearer} token is never decoded as
+   * credentials by mistake.
+   *
+   * @param ctx Vert.x routing context
+   * @return the credentials, or null when the request does not carry a valid
+   *         Basic header
+   */
   public static UsernamePasswordCredentials getCredentials(RoutingContext ctx) {
-    String authorization = ctx.request().getHeader("Authorization");
+    String authorization = ctx.request().getHeader(HttpHeaders.AUTHORIZATION);
     if (authorization == null) {
       return null;
     }
-    int idx = authorization.indexOf(' ');
-    if (idx == -1) {
+
+    authorization = authorization.trim();
+    if (!authorization.regionMatches(true, 0, Token.BASIC_PREFIX, 0, Token.BASIC_PREFIX.length())) {
       return null;
     }
+
+    String decoded;
+    try {
+      decoded = new String(
+          Utils.base64Decode(authorization.substring(Token.BASIC_PREFIX.length()).trim()),
+          StandardCharsets.UTF_8);
+    } catch (RuntimeException e) {
+      log.debug("invalid Basic credentials: {}", e.getMessage());
+      return null;
+    }
+
     String userName;
     String password;
-    String decoded = new String(Utils.base64Decode(authorization.substring(idx + 1)), StandardCharsets.UTF_8);
     int colonIdx = decoded.indexOf(":");
     if (colonIdx != -1) {
       userName = decoded.substring(0, colonIdx);

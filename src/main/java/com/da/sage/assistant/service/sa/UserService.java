@@ -2,7 +2,7 @@
  * @Author                : Robert Huang<56649783@qq.com>                                                              *
  * @CreatedDate           : 2026-12-14 10:11:38                                                                        *
  * @LastEditors           : Robert Huang<56649783@qq.com>                                                              *
- * @LastEditDate          : 2026-12-14 10:11:38                                                                        *
+ * @LastEditDate          : 2026-12-25 12:49:26                                                                        *
  * @CopyRight             : Dedienne Aerospace China ZhuHai                                                            *
  **********************************************************************************************************************/
 package com.da.sage.assistant.service.sa;
@@ -161,6 +161,26 @@ public class UserService {
     LogService.addLog("LOGOUT", ip, userName, "SUCCESS");
   }
 
+  public static Future<User> loadUser(String loginName) {
+    return MapperService.query("UserMapper.user", JsonObject.of("login_name", loginName))
+        .compose(val -> {
+          Integer total = val.getInteger("total");
+          if (total == null || total == 0) {
+            return Future.failedFuture("user " + loginName + " not exists in database");
+          } else if (total > 1) {
+            // should never happened, login name is unique by database
+            return Future.failedFuture("User name is not unique");
+          }
+
+          JsonObject userInfo = val.getJsonArray("data").getJsonObject(0).copy();
+          // add the missing 'full_name'
+          userInfo.put("full_name", userInfo.getString("first_name") + " " + userInfo.getString("last_name"));
+          User user = User.create(userInfo);
+
+          return loginName.equals("sa") ? setAdminPermission(user) : setUserPermission(user);
+        });
+  }
+
   public Future<JsonObject> query(JsonObject info) {
     return MapperService.query("UserMapper.user", info);
   }
@@ -189,7 +209,7 @@ public class UserService {
     return MapperService.delete("UserPermissionMapper.userPermission", permissionInfo);
   }
 
-  private Future<User> setAdminPermission(User user) {
+  private static Future<User> setAdminPermission(User user) {
     return MapperService.query("PermissionMapper.permission", JsonObject.of("limit", Integer.MAX_VALUE))
         .map(val -> {
           Set<Authorization> authorizations = new HashSet<>();
@@ -205,7 +225,7 @@ public class UserService {
         });
   }
 
-  private Future<User> setUserPermission(User user) {
+  private static Future<User> setUserPermission(User user) {
     JsonObject userInfo = user.principal();
     String loginName = userInfo.getString("login_name");
 
@@ -241,9 +261,9 @@ public class UserService {
   private Future<JsonArray> getSageUser(User user) {
     JsonObject userInfo = user.principal();
     String email = userInfo.getString("email");
-    DataQueryService ds = new DataQueryService();
+    DataQueryService sageDs = new DataQueryService();
 
-    return ds.query(JsonObject.of("User", email), "CommonMapper.USERS");
+    return sageDs.query(JsonObject.of("User", email), "CommonMapper.USERS");
   }
 
   public JsonArray getUserPermissions(User user) {

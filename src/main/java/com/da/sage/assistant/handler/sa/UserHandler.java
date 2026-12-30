@@ -2,7 +2,7 @@
  * @Author                : Robert Huang<56649783@qq.com>                                                              *
  * @CreatedDate           : 2026-12-14 10:01:04                                                                        *
  * @LastEditors           : Robert Huang<56649783@qq.com>                                                              *
- * @LastEditDate          : 2026-12-14 10:01:04                                                                        *
+ * @LastEditDate          : 2026-12-25 13:11:19                                                                        *
  * @CopyRight             : Dedienne Aerospace China ZhuHai                                                            *
  **********************************************************************************************************************/
 package com.da.sage.assistant.handler.sa;
@@ -10,6 +10,7 @@ package com.da.sage.assistant.handler.sa;
 import com.da.sage.assistant.service.sa.UserService;
 import com.da.sage.assistant.serviceStatic.REQUEST;
 import com.da.sage.assistant.serviceStatic.RESPONSE;
+import com.da.sage.assistant.utils.Token;
 
 import io.vertx.core.json.JsonArray;
 import io.vertx.core.json.JsonObject;
@@ -33,7 +34,7 @@ public class UserHandler {
     if (u == null) {
       UsernamePasswordCredentials credentials = REQUEST.getCredentials(ctx);
       if (credentials == null) {
-        RESPONSE.unauthorized(ctx, "Missing Authorization header");
+        RESPONSE.unauthorized(ctx, "Missing Authorization: Basic credentials");
         return;
       }
 
@@ -44,13 +45,19 @@ public class UserHandler {
             RESPONSE.unauthorized(ctx, err.getMessage());
           })
           .onSuccess(user -> {
+            ctx.session().regenerateId();
             ((UserContextImpl) ctx.userContext()).setUser(user);
-            RESPONSE.success(ctx, user.principal());
+
+            JsonObject data = user.principal().copy();
+            data.put("token", Token.fromSession(ctx.session()));
+            RESPONSE.success(ctx, data);
           });
 
     } else {// session cached user, no need to check again
       log.debug("user: {} cached in session", u.principal());
-      RESPONSE.success(ctx, u.principal());
+      JsonObject data = u.principal().copy();
+      data.put("token", Token.fromSession(ctx.session()));
+      RESPONSE.success(ctx, data);
     }
   }
 
