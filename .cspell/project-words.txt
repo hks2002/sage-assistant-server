@@ -16,6 +16,7 @@ CADUSD
 CDMB
 classpath
 Cnts
+codehaus
 Configurer
 CPDPRT
 Curr

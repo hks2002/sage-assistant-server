@@ -42,8 +42,8 @@ public class DataQueryRouter {
     SageDevHandler sd = new SageDevHandler();
     DataQueryBatchHandler dqsb = new DataQueryBatchHandler();
 
-    router.post("/t").handler(dqu::test);
-    router.get("/source").handler(dqu::source);
+    router.post("/query-test").handler(dqu::test);
+    router.get("/data-source").handler(dqu::source);
     router.get("/u/:db/:data_code").handler(dqu::query);
 
     router.get("/b/sales-order").handler(dqsb::salesOrderBatch);
