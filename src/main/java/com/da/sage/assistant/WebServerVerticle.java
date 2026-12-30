@@ -2,7 +2,7 @@
  * @Author                : Robert Huang<56649783@qq.com>                                                              *
  * @CreatedDate           : 2026-12-14 10:08:29                                                                        *
  * @LastEditors           : Robert Huang<56649783@qq.com>                                                              *
- * @LastEditDate          : 2026-12-20 20:45:44                                                                        *
+ * @LastEditDate          : 2026-12-30 12:13:44                                                                        *
  * @CopyRight             : Dedienne Aerospace China ZhuHai                                                            *
  **********************************************************************************************************************/
 package com.da.sage.assistant;
@@ -26,7 +26,8 @@ public class WebServerVerticle extends VerticleBase {
     return vertx.createHttpServer(new HttpServerOptions(httpConfig))
         .requestHandler(RootRouter.create(vertx, config))
         .webSocketHandler(new WebSocketHandler())
-        .listen().onSuccess(http -> {
+        .listen()
+        .onSuccess(http -> {
           log.info("HTTP server started on port {}", http.actualPort());
         });
   }

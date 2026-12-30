@@ -2,12 +2,13 @@
  * @Author                : Robert Huang<56649783@qq.com>                                                              *
  * @CreatedDate           : 2026-12-14 10:08:36                                                                        *
  * @LastEditors           : Robert Huang<56649783@qq.com>                                                              *
- * @LastEditDate          : 2026-12-21 00:44:58                                                                        *
+ * @LastEditDate          : 2026-12-30 12:11:47                                                                        *
  * @CopyRight             : Dedienne Aerospace China ZhuHai                                                            *
  **********************************************************************************************************************/
 package com.da.sage.assistant;
 
 import com.da.sage.assistant.db.DB;
+import com.da.sage.assistant.db.MybatisHelper;
 import com.da.sage.assistant.service.sage.CommonDataService;
 import com.da.sage.assistant.service.sage.CurrencyService;
 import com.da.sage.assistant.serviceStatic.FS;
@@ -72,12 +73,11 @@ public class VertxAppHooks implements VertxApplicationHooks {
         .setIncludeDefaultStores(true)
         .addStore(new ConfigStoreOptions()
             .setType("file")
-            .setConfig(JsonObject.of("path", getConfPath())));
+            .setConfig(JsonObject.of("path", AppConfig.getConfPath())));
     ConfigRetriever retriever = ConfigRetriever.create(vertx, options);
 
-    JsonObject config = retriever.getConfig().await();
     JsonObject configOri = ctx.deploymentOptions().getConfig();
-
+    JsonObject config = retriever.getConfig().await();
     JsonObject finalConfig = configOri == null
         ? new JsonObject()
         : configOri.copy();
@@ -92,7 +92,7 @@ public class VertxAppHooks implements VertxApplicationHooks {
     DB.setupDB(vertx, finalConfig);
     CurrencyService.initHistoryRate();
     CommonDataService.initCommonData();
-    // MybatisHelper.updateMapperSQL();
+    MybatisHelper.updateMapperSQL();
   }
 
   @Override
@@ -109,22 +109,6 @@ public class VertxAppHooks implements VertxApplicationHooks {
   public void afterFailureToDeployVerticle(HookContext ctx, Throwable t) {
     log.error("{}", t.getMessage());
     ctx.vertx().close();
-  }
-
-  private static String getConfPath() {
-    String[] args = VertxApp.appArgs;
-    if (args == null) {
-      return null;
-    }
-    for (String arg : args) {
-      if (arg.startsWith("--conf=")) {
-        return arg.substring("--conf=".length());
-      }
-      if (arg.startsWith("-conf=")) {
-        return arg.substring("-conf=".length());
-      }
-    }
-    return null;
   }
 
 }
