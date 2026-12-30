@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
   <modelVersion>4.0.0</modelVersion>
   <groupId>com.da</groupId>
   <artifactId>sage-assistant-server</artifactId>
@@ -18,7 +20,7 @@
       <name>Robert Huang</name>
       <email>56649783@qq.com</email>
       <organization>Dedienne Aerospace China ZhuHai</organization>
-      <organizationUrl/>
+      <organizationUrl />
     </developer>
   </developers>
 
@@ -136,6 +138,8 @@
   </dependencies>
 
   <build>
+    <!-- only keep the jar without version, released by GitHub actions as asset -->
+    <finalName>${project.artifactId}</finalName>
     <resources>
       <resource>
         <directory>src/main/resources</directory>
@@ -159,6 +163,9 @@
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-resources-plugin</artifactId>
         <version>3.5.0</version>
+        <configuration>
+          <propertiesEncoding>UTF-8</propertiesEncoding>
+        </configuration>
       </plugin>
       <plugin>
         <artifactId>maven-compiler-plugin</artifactId>
@@ -221,21 +228,26 @@
           </execution>
         </executions>
       </plugin>
-      <!-- keep jar with version and no version at same times -->
+      <!-- export mapper sql into target/classes/sql, consumed by MybatisHelper.updateMapperSQL() -->
       <plugin>
-        <groupId>org.apache.maven.plugins</groupId>
-        <artifactId>maven-antrun-plugin</artifactId>
-        <version>3.1.0</version>
+        <groupId>org.codehaus.mojo</groupId>
+        <artifactId>exec-maven-plugin</artifactId>
+        <version>3.5.0</version>
         <executions>
           <execution>
-            <phase>package</phase>
+            <id>export-mapper-sql</id>
+            <phase>compile</phase>
             <goals>
-              <goal>run</goal>
+              <goal>java</goal>
             </goals>
             <configuration>
-              <target>
-                <copy file="${project.build.directory}/${project.artifactId}-${project.version}.jar" tofile="${project.build.directory}/${project.artifactId}.jar"/>
-              </target>
+              <mainClass>com.da.sage.assistant.db.SqlExporter</mainClass>
+              <arguments>
+                <argument>${project.basedir}/src/main/resources/mapper</argument>
+                <argument>${project.build.outputDirectory}/sql</argument>
+              </arguments>
+              <classpathScope>runtime</classpathScope>
+              <cleanupDaemonThreads>false</cleanupDaemonThreads>
             </configuration>
           </execution>
         </executions>

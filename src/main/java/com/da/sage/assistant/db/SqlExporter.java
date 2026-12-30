@@ -10,6 +10,7 @@ package com.da.sage.assistant.db;
 import java.io.File;
 import java.io.FileInputStream;
 import java.lang.reflect.Field;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -29,8 +30,7 @@ import org.apache.ibatis.session.Configuration;
 public class SqlExporter {
   public static void main(String[] args) throws Exception {
     if (args.length < 2) {
-      System.err.println("Usage: SqlExporter <mapper xml directory> <SQL output directory>");
-      System.exit(1);
+      throw new IllegalArgumentException("Usage: SqlExporter <mapper xml directory> <SQL output directory>");
     }
     String inputDir = args[0];
     String outputDir = args[1];
@@ -45,8 +45,7 @@ public class SqlExporter {
     }
 
     if (xmlFiles.isEmpty()) {
-      System.err.println("No XML files found: " + inputDir);
-      System.exit(1);
+      throw new IllegalArgumentException("No XML files found: " + inputDir);
     }
 
     for (File xmlFile : xmlFiles) {
@@ -89,7 +88,7 @@ public class SqlExporter {
 
       // 写入文件，把statementId中的非法字符替换
       String fileName = stmtId.replaceAll("[\\\\/:*?\"<>|]", "_") + ".sql";
-      Files.write(Paths.get(outputDir, fileName), sql.getBytes());
+      Files.write(Paths.get(outputDir, fileName), sql.getBytes(StandardCharsets.UTF_8));
     }
     System.out.println("Export completed, #{} and XML dynamic tags (<if>/<choose>/<foreach>...) preserved");
   }
