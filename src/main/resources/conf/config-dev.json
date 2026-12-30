@@ -4,7 +4,8 @@
     "port": 8090
   },
   "session": {
-    "sessionTimeout": 3600000
+    "sessionTimeout": 1200000,
+    "heartbeatTimeout": 600000
   },
   "adminPassword": "admin",
   "adServer": {

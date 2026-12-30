@@ -4,7 +4,8 @@
     "port": 8092
   },
   "session": {
-    "sessionTimeout": 1800000
+    "sessionTimeout": 1800000,
+    "heartbeatTimeout": 600000
   },
   "adminPassword": "SaAdmin",
   "adServer": {
@@ -12,7 +13,7 @@
     "domain": "dedaero.lan",
     "searchBase": "OU=Dedienne Aerospace,DC=dedaero,DC=lan"
   },
-  "permissionManage": false,
+  "permissionManage": true,
   "idMinLength": 16,
   "dataSource": [
     {

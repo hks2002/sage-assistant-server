@@ -1,10 +1,11 @@
 {
-  "configName": "dev",
+  "configName": "default",
   "http": {
     "port": 8080
   },
   "session": {
-    "sessionTimeout": 3600000
+    "sessionTimeout": 1800000,
+    "heartbeatTimeout": 600000
   },
   "defaultAccess": {
     "read": true,
