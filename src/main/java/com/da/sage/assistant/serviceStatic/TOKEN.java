@@ -2,9 +2,7 @@ package com.da.sage.assistant.serviceStatic;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
-import java.util.HashSet;
 import java.util.Map;
-import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
 import com.da.sage.assistant.db.DB;
@@ -17,8 +15,6 @@ import io.vertx.core.Vertx;
 import io.vertx.core.json.JsonArray;
 import io.vertx.core.json.JsonObject;
 import io.vertx.ext.auth.User;
-import io.vertx.ext.auth.authorization.Authorization;
-import io.vertx.ext.auth.authorization.PermissionBasedAuthorization;
 import lombok.extern.log4j.Log4j2;
 
 /**
@@ -64,9 +60,7 @@ public class TOKEN {
    * Create an api token for a given user.
    *
    * @param params {@code login_name} (required), {@code ttl_days} (default 365),
-   *               {@code token_name}, {@code permissions} (action list, when null
-   *               or empty the token inherits the permissions of its user),
-   *               {@code create_by}
+   *               {@code token_name}, {@code create_by}
    * @return a future completed with the token, the clear text value is only
    *         returned here
    */
@@ -83,7 +77,6 @@ public class TOKEN {
     }
 
     String tokenName = params.getString("token_name", "api token");
-    JsonArray permissions = params.getJsonArray("permissions");
     LocalDateTime expiresAt = LocalDateTime.now().plusDays(ttlDays);
     Integer createBy = intValue(params, "create_by");
 
@@ -102,10 +95,6 @@ public class TOKEN {
               .put("expires_at", expiresAt.format(DATETIME_FMT))
               .put("create_by", createBy == null ? 0 : createBy);
 
-          if (permissions != null && !permissions.isEmpty()) {
-            record.put("permissions", permissions.encode());
-          }
-
           return MapperService.insert(TARGET, record).map(id -> {
             log.info("api token created, id: {}, user: {}, expiresAt: {}", id, loginName, expiresAt);
 
@@ -114,7 +103,6 @@ public class TOKEN {
                 .put("token", token)
                 .put("token_name", tokenName)
                 .put("login_name", loginName)
-                .put("permissions", permissions)
                 .put("expires_at", expiresAt.format(DATETIME_FMT))
                 .put("ttl_days", ttlDays);
           });
@@ -191,8 +179,8 @@ public class TOKEN {
    * Resolve the user behind an api token, used by the request guard.
    *
    * @param token token presented by the client
-   * @return a future completed with the user and its permissions, or with
-   *         {@code null} when the token is unknown, revoked or expired
+   * @return a future completed with the user, or with {@code null} when the
+   *         token is unknown, revoked or expired
    */
   public static Future<User> authenticate(String token) {
     return verify(token)
@@ -207,7 +195,6 @@ public class TOKEN {
 
           return UserService.loadUser(loginName)
               .map(user -> {
-                applyPermissions(user, record.getString("permissions"));
                 log.debug("api token accepted, id: {}, user: {}", id, loginName);
                 return user;
               })
@@ -235,35 +222,6 @@ public class TOKEN {
     return DB.selectBySqlId("sa", NS + "." + TARGET + "_Verify",
         JsonObject.of("token_hash", Token.sha256Hex(token)))
         .map(data -> data.isEmpty() ? null : data.getJsonObject(0));
-  }
-
-  private static void applyPermissions(User user, String permissionsJson) {
-    JsonArray permissions = parsePermissions(permissionsJson);
-    if (permissions == null || permissions.isEmpty()) {
-      // no explicit list: the token gets whatever the user itself is granted
-      return;
-    }
-
-    Set<Authorization> authorizations = new HashSet<>();
-    for (int i = 0; i < permissions.size(); i++) {
-      authorizations.add(PermissionBasedAuthorization.create(permissions.getString(i)));
-    }
-
-    user.authorizations().clear();
-    user.authorizations().put("sa", authorizations);
-  }
-
-  private static JsonArray parsePermissions(String permissionsJson) {
-    if (permissionsJson == null || permissionsJson.isBlank()) {
-      return null;
-    }
-
-    try {
-      return new JsonArray(permissionsJson);
-    } catch (Exception e) {
-      log.warn("invalid permissions json, ignored: {}", permissionsJson);
-      return null;
-    }
   }
 
   private static Integer intValue(JsonObject params, String key) {

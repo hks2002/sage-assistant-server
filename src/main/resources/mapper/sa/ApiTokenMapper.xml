@@ -68,7 +68,6 @@
       token_hash,
       token_name,
       login_name,
-      permissions,
       expires_at,
       TIMESTAMPDIFF(SECOND, NOW(), expires_at) AS expires_in,
       revoked,
@@ -101,7 +100,6 @@
       id,
       token_name,
       login_name,
-      permissions,
       expires_at,
       TIMESTAMPDIFF(SECOND, NOW(), expires_at) AS expires_in,
       last_used_at,
@@ -122,9 +120,6 @@
         login_name,
         expires_at,
         revoked,
-        <if test="permissions != null">
-          permissions,
-        </if> 
         <if test="create_at != null">
           create_at,
         </if> 
@@ -139,9 +134,6 @@
         #{login_name},
         #{expires_at},
         0,
-        <if test="permissions != null">
-          #{permissions},
-        </if> 
         <if test="create_at != null">
           #{create_at},
         </if> 
@@ -155,9 +147,6 @@
     <set>
       <if test="token_name != null">
         token_name = #{token_name},
-      </if> 
-      <if test="permissions != null">
-        permissions = #{permissions},
       </if> 
       <if test="expires_at != null">
         expires_at = #{expires_at},

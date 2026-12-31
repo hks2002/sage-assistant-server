@@ -12,6 +12,7 @@ import com.da.sage.assistant.db.MybatisHelper;
 import com.da.sage.assistant.service.sage.CommonDataService;
 import com.da.sage.assistant.service.sage.CurrencyService;
 import com.da.sage.assistant.serviceStatic.FS;
+import com.da.sage.assistant.serviceStatic.TOKEN;
 
 import io.vertx.config.ConfigRetriever;
 import io.vertx.config.ConfigRetrieverOptions;
@@ -90,6 +91,7 @@ public class VertxAppHooks implements VertxApplicationHooks {
     AppConfig.printConfig();
 
     DB.setupDB(vertx, finalConfig);
+    TOKEN.setup(vertx);
     CurrencyService.initHistoryRate();
     CommonDataService.initCommonData();
     MybatisHelper.updateMapperSQL();

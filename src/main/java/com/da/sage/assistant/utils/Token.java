@@ -8,6 +8,7 @@ import java.util.Base64;
 import java.util.HexFormat;
 
 import io.vertx.core.http.HttpHeaders;
+import io.vertx.core.http.HttpMethod;
 import io.vertx.ext.web.RoutingContext;
 import io.vertx.ext.web.Session;
 
@@ -26,7 +27,8 @@ import io.vertx.ext.web.Session;
  * </ul>
  * The token is carried by the standard {@code Authorization} header, normally
  * as
- * {@code Bearer <token>}; {@code Basic <token>} is accepted as well, see
+ * {@code Bearer <token>}; {@code Basic <token>} is accepted as well, and a
+ * {@code GET} request may pass it as the {@code token} query parameter, see
  * {@link #fromRequest(RoutingContext)}. Login uses the same header with
  * {@code Basic base64(user:pass)}, so the scheme tells credentials and token
  * apart.
@@ -37,6 +39,7 @@ public final class Token {
 
   public static final String BASIC_PREFIX = "Basic ";
   public static final String BEARER_PREFIX = "Bearer ";
+  public static final String QUERY_PARAM = "token";
   private static final int TOKEN_BYTES = 32;
   private static final String SHA_256 = "SHA-256";
 
@@ -124,11 +127,33 @@ public final class Token {
    * HTTP client which can only set Basic credentials can still pass a token. The
    * value is used verbatim, it is not base64 decoded: at login {@code Basic}
    * carries {@code base64(user:pass)} and that path never reaches this method.
+   * <p>
+   * A {@code GET} request may carry the token as the {@code token} query
+   * parameter instead, for clients which cannot set a header, e.g. a browser
+   * opening a download or preview link directly. The header always wins when
+   * both are present.
    *
    * @param ctx Vert.x routing context
    * @return the token, or null when the request carries no recognizable scheme
    */
   public static String fromRequest(RoutingContext ctx) {
+    String token = fromHeader(ctx);
+
+    // only GET falls back to the query string: the token in a URL may be logged
+    // or kept in history, so it must not be the way a mutating request passes it
+    if (token == null && ctx.request().method() == HttpMethod.GET) {
+      token = ctx.request().getParam(QUERY_PARAM);
+    }
+
+    if (token == null) {
+      return null;
+    }
+
+    token = token.trim();
+    return token.isEmpty() ? null : token;
+  }
+
+  private static String fromHeader(RoutingContext ctx) {
     String authorization = ctx.request().getHeader(HttpHeaders.AUTHORIZATION);
     if (authorization == null) {
       return null;
@@ -136,13 +161,14 @@ public final class Token {
 
     authorization = authorization.trim();
 
-    String token = null;
     if (authorization.regionMatches(true, 0, BEARER_PREFIX, 0, BEARER_PREFIX.length())) {
-      token = authorization.substring(BEARER_PREFIX.length()).trim();
-    } else if (authorization.regionMatches(true, 0, BASIC_PREFIX, 0, BASIC_PREFIX.length())) {
-      token = authorization.substring(BASIC_PREFIX.length()).trim();
+      return authorization.substring(BEARER_PREFIX.length()).trim();
     }
 
-    return token == null || token.isEmpty() ? null : token;
+    if (authorization.regionMatches(true, 0, BASIC_PREFIX, 0, BASIC_PREFIX.length())) {
+      return authorization.substring(BASIC_PREFIX.length()).trim();
+    }
+
+    return null;
   }
 }
