@@ -1,5 +1,19 @@
 # Changelog
 
+## [5.2.0](https://github.com/hks2002/sage-assistant-server/compare/v5.1.0...v5.2.0) (2026-12-31)
+
+
+### Features
+
+* ✨more field for stock history ([b5a5b0e](https://github.com/hks2002/sage-assistant-server/commit/b5a5b0ec4c06fd63fdf00c9e028ffd1feee75a1f))
+* ✨request with token ([90730c9](https://github.com/hks2002/sage-assistant-server/commit/90730c9486c77133123effb9163697f9c7a8c6ae))
+
+
+### Bug Fixes
+
+* 🐛 fix stock history sql bug ([5ffe8b8](https://github.com/hks2002/sage-assistant-server/commit/5ffe8b8deecff6289c0797047a91d1f24821f7cb))
+* 🐛support for token request ([aaa6377](https://github.com/hks2002/sage-assistant-server/commit/aaa63777a046b2bb0e98d2afc88e9de3d71b5b7b))
+
 ## [5.1.0](https://github.com/hks2002/sage-assistant-server/compare/v5.0.0...v5.1.0) (2026-12-30)
 
 
