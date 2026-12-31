@@ -30,6 +30,7 @@ public class DataQueryRouter {
     Router router = Router.router(vertx);
 
     DataQueryHandler dqu = new DataQueryHandler();
+    DataQueryBatchHandler dqsb = new DataQueryBatchHandler();
     CommonHandler cm = new CommonHandler();
     PnHandler pn = new PnHandler();
     SalesHandler sa = new SalesHandler();
@@ -40,7 +41,6 @@ public class DataQueryRouter {
     StockHandler st = new StockHandler();
     FinanceHandler fin = new FinanceHandler();
     SageDevHandler sd = new SageDevHandler();
-    DataQueryBatchHandler dqsb = new DataQueryBatchHandler();
 
     router.post("/query-test").handler(dqu::test);
     router.get("/data-source").handler(dqu::source);

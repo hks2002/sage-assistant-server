@@ -7,6 +7,7 @@
  **********************************************************************************************************************/
 package com.da.sage.assistant.router;
 
+import com.da.sage.assistant.handler.HeartBeatHandler;
 import com.da.sage.assistant.handler.MyBodyHandler;
 import com.da.sage.assistant.handler.MySessionHandler;
 import com.da.sage.assistant.handler.RequestGuardHandler;
@@ -30,14 +31,16 @@ public class RootRouter {
     MySessionHandler sessionHandler = MySessionHandler.create(vertx, config);
     MyBodyHandler bodyHandler = MyBodyHandler.create(config);
 
-    RequestGuardHandler guardHandler = new RequestGuardHandler(vertx,
+    HeartBeatHandler heartBeatHandler = new HeartBeatHandler(
         sessionHandler.sessionStore(), sessionHandler.sessionConfig());
-    guardHandler.startHeartbeatCleanup(vertx);
+    heartBeatHandler.startCleanup(vertx);
+
+    RequestGuardHandler guardHandler = new RequestGuardHandler(vertx, sessionHandler.sessionConfig());
 
     Router api = Router.router(vertx);
 
     // The heartbeat route must be registered before the SessionHandler
-    api.route("/sa-api/heartbeat").handler(guardHandler::heartbeat);
+    api.route("/sa-api/heartbeat").handler(heartBeatHandler::heartbeat);
 
     api.route().handler(sessionHandler);
     api.route().handler(bodyHandler);
