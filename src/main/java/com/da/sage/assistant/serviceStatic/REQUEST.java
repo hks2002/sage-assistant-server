@@ -14,6 +14,7 @@ import com.da.sage.assistant.utils.Token;
 import io.vertx.core.http.HttpHeaders;
 import io.vertx.core.http.HttpServerRequest;
 import io.vertx.core.json.JsonObject;
+import io.vertx.ext.auth.User;
 import io.vertx.ext.auth.authentication.UsernamePasswordCredentials;
 import io.vertx.ext.web.RoutingContext;
 import io.vertx.ext.web.impl.Utils;
@@ -89,6 +90,18 @@ public class REQUEST {
     }
 
     return new UsernamePasswordCredentials(userName, password);
+  }
+
+  public static String getLoginName(RoutingContext ctx) {
+    User user = ctx.user();
+    String loginName = user == null ? null : user.principal().getString("login_name");
+    return loginName;
+  }
+
+  public static Integer getUserId(RoutingContext ctx) {
+    User user = ctx.user();
+    Integer id = user == null ? -1 : user.principal().getInteger("id");
+    return id;
   }
 
   public static JsonObject getQueryJson(RoutingContext ctx) {

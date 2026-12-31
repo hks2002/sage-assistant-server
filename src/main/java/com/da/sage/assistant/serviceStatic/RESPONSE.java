@@ -87,14 +87,13 @@ public class RESPONSE {
 
     switch (accept) {
       case "text/plain":
-        response.setStatusCode(401);
-        response.putHeader("WWW-Authenticate", "Basic realm=\"Ad Authorization\"");
+        response.setStatusCode(200);
         response.end(msg);
       break;
       case "text/html":
         response.setStatusCode(301);
-        response.putHeader(HttpHeaders.LOCATION, "/sa-web/#/login");
-        response.end();
+        response.putHeader(HttpHeaders.LOCATION, "/sa/#/Login");
+        response.end(msg);
       break;
       case "application/json":
         response.setStatusCode(401);
@@ -104,7 +103,12 @@ public class RESPONSE {
         result.put("data", (new JsonArray()));
         response.end(result.encode());
       break;
+      case "application/octet-stream":
+        response.setStatusCode(401);
+        response.end(msg);
+      break;
       default:
+        response.setStatusCode(401);
         response.end(msg);
     }
   }

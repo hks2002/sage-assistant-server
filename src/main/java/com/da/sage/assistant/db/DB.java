@@ -300,7 +300,8 @@ public class DB {
       if (affected > 0) {
         return Future.succeededFuture(affected);
       } else {
-        return Future.failedFuture(action + " failed: no rows affected");
+        // return Future.failedFuture(action + " failed: no rows affected");
+        return Future.succeededFuture(affected);
       }
     }).onFailure(e -> {
       logSqlError(label, sql, tuple, e);
@@ -338,7 +339,8 @@ public class DB {
       if (affected > 0) {
         return Future.succeededFuture(affected);
       } else {
-        return Future.failedFuture("Delete failed: no rows affected");
+        // return Future.failedFuture("Delete failed: no rows affected");
+        return Future.succeededFuture(affected);
       }
     }).onFailure(e -> {
       logSqlError(label, sql, tuples.size() + " tuples", e);

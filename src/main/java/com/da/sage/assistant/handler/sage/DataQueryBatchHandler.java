@@ -20,6 +20,7 @@ import com.da.sage.assistant.service.sage.CostProfitService;
 import com.da.sage.assistant.service.sage.DataQueryService;
 import com.da.sage.assistant.serviceStatic.REQUEST;
 import com.da.sage.assistant.serviceStatic.RESPONSE;
+import com.da.sage.assistant.serviceStatic.TOKEN;
 import com.da.sage.assistant.utils.DataUtils;
 
 import io.vertx.core.buffer.Buffer;
@@ -71,12 +72,41 @@ public class DataQueryBatchHandler {
 
   public void downloadBatchFile(RoutingContext ctx) {
     JsonObject params = REQUEST.getQueryJson(ctx);
+    String loginName = REQUEST.getLoginName(ctx);
+    Integer userId = REQUEST.getUserId(ctx);
+
     String fileName = params.getString("fileName");
 
-    if (fileName.contains("..") || fileName.startsWith("/")) {
+    if (fileName == null || fileName.isBlank() || fileName.contains("..") || fileName.startsWith("/")) {
       ctx.response().setStatusCode(403).end("forbidden");
       return;
     }
+
+    if (loginName == null || loginName.isBlank()) {
+      RESPONSE.unauthorized(ctx, "Missing login name");
+      return;
+    }
+
+    JsonObject tokenParams = new JsonObject()
+        .put("login_name", loginName)
+        .put("token_name", fileName)
+        .put("ttl_days", 30)
+        .put("create_by", userId);
+
+    TOKEN.create(tokenParams)
+        .onComplete(ar -> {
+          if (ar.failed()) {
+            log.error("downloadBatchFile create token failed, login_name={}, cause={}",
+                loginName, ar.cause().getMessage());
+            RESPONSE.internalError(ctx, "Create token failed");
+            return;
+          }
+
+          writeBatchFile(ctx, fileName, ar.result());
+        });
+  }
+
+  private void writeBatchFile(RoutingContext ctx, String fileName, JsonObject token) {
     var req = ctx.request();
     var resp = ctx.response();
     resp.putHeader("Content-Disposition", "attachment;filename=\"" + fileName + "\"");
@@ -84,24 +114,30 @@ public class DataQueryBatchHandler {
     try (InputStream fis = getClass().getClassLoader().getResourceAsStream("batch/" + fileName);
         Workbook wb = WorkbookFactory.create(fis)) {
 
-      String scheme = req.getHeader("X-Forwarded-Proto");
-      if (scheme == null || scheme.isBlank()) {
-        scheme = req.scheme();
-      }
-      String host = req.getHeader("X-Forwarded-Host");
-      if (host == null || host.isBlank()) {
-        host = req.getHeader("Host");
-      }
-
+      String scheme = req.scheme();
+      String host = req.getHeader("Host");
       String baseUrl = scheme + "://" + host;
+      String tokenVal = token.getString("token");
+      String expireAt = token.getString("expires_at");
 
       // 找名为 "Data" 的 Sheet
       Sheet sheet = wb.getSheet("Data");
-      // B1 单元格 = row index 0, cell index 1
+      // row index 0, cell index 0
       if (sheet != null) {
+        // B1
         Row row = sheet.getRow(0);
         Cell cell = row.getCell(1);
         cell.setCellValue(baseUrl);
+
+        // D1
+        row = sheet.getRow(0);
+        cell = row.getCell(3);
+        cell.setCellValue(tokenVal);
+
+        // D2
+        row = sheet.getRow(1);
+        cell = row.getCell(3);
+        cell.setCellValue(expireAt);
       }
 
       // 写到内存再发送，不写回磁盘避免文件锁
